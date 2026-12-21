@@ -10,17 +10,19 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.serializer.KotlinXSerializer
 import kotlinx.serialization.json.Json
 
+internal val supabaseJson = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+    explicitNulls = false
+}
+
 /** Cliente único de Supabase (equivalente a lib/supabase.ts). */
 val supabase: SupabaseClient by lazy {
     createSupabaseClient(
         supabaseUrl = BuildConfig.SUPABASE_URL,
         supabaseKey = BuildConfig.SUPABASE_ANON_KEY,
     ) {
-        defaultSerializer = KotlinXSerializer(Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-            explicitNulls = false
-        })
+        defaultSerializer = KotlinXSerializer(supabaseJson)
         install(Auth) {
             // Deep link de retorno del OAuth: saveio://login
             scheme = "saveio"

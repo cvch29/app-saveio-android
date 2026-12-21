@@ -10,6 +10,7 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 - Proyecto separado del repo `saveio` (carpeta `android/`) e integrado a los pipelines de plataforma (`workflow-mobile-android-*`).
 - Versión y firma de release las inyecta el pipeline (`-PversionName`, `-PversionCode`, `android.injected.signing.*`); se quitó el keystore de debug del repo y el respaldo de firma con él.
 - Cobertura JaCoCo (`jacocoTestReport`) y reporte de Android Lint en `build/reports/lint-results-debug.xml` para Sonar.
+- Pruebas unitarias de `Repo` (cliente Supabase con servidor simulado) y de los datos guardados en el dispositivo. `Repo` recibe el cliente por constructor (`Consultas`) para poder probarlo; su uso no cambia.
 - `testTagsAsResourceId` en la raíz e identificadores `auth-title` y `auth-switch` en la pantalla de acceso, para la suite E2E `saveio` y los experimentos de chaos CE-301 a CE-306 (release).
 
 ### Fixed
