@@ -1,0 +1,25 @@
+name: rollout-advance
+
+on:
+  schedule:
+    - cron: "0 14 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rollout-advance-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    name: Rollout
+    permissions:
+      contents: read
+    uses: cvch29/platform-workflows/.github/workflows/mobile-android-rollout-advance.yml@main
+    with:
+      android-package: com.savefinancial.saveio
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}

@@ -1,0 +1,40 @@
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Plataforma."
+        type: choice
+        options: [android]
+        required: true
+      version:
+        description: "Versión en producción a detener (X.Y.Z)."
+        type: string
+        required: true
+      reason:
+        description: "Motivo (incidente / ticket)."
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rollback-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    name: Rollback
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+      pull-requests: read
+    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-rollback.yml@main
+    with:
+      version: ${{ inputs.version }}
+      reason: ${{ inputs.reason }}
+      android-package: com.savefinancial.saveio
+    secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

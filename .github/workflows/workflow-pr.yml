@@ -1,0 +1,30 @@
+name: pr
+
+on:
+  pull_request:
+    branches: [main, "release/**"]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  schedule:
+    - cron: "25 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    name: PR
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+      actions: read
+      id-token: write
+    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-pr.yml@main
+    with:
+      branching-strategy: tbd
+    secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

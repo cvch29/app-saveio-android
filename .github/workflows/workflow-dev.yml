@@ -1,0 +1,30 @@
+name: dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    name: Dev
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+      actions: read
+      id-token: write
+    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-dev.yml@main
+    with:
+      branching-strategy: tbd
+      android-package: com.savefinancial.saveio
+      dynatrace-app-id: ${{ vars.DYNATRACE_APP_ID }}
+      firebase-app-id-android: ${{ vars.FIREBASE_APP_ID_ANDROID }}
+    secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

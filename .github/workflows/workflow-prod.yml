@@ -1,0 +1,34 @@
+name: prod
+run-name: prod ${{ inputs.release-tag || github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-tag:
+        description: "Versión certificada por QA (vX.Y.Z). Vacío si ejecutas el workflow desde el tag."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    name: Prod
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+      actions: read
+      id-token: write
+    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-prod.yml@main
+    with:
+      release-tag: ${{ inputs.release-tag }}
+      android-package: com.savefinancial.saveio
+      play-rollout: "0.1"
+    secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

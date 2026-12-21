@@ -1,0 +1,23 @@
+# Changelog
+
+Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](https://semver.org/lang/es/).
+El pipeline toma la versión del **primer encabezado versionado** de este archivo.
+
+## [Unreleased]
+
+### Changed
+
+- Proyecto separado del repo `saveio` (carpeta `android/`) e integrado a los pipelines de plataforma (`workflow-mobile-android-*`).
+- Versión y firma de release las inyecta el pipeline (`-PversionName`, `-PversionCode`, `android.injected.signing.*`); se quitó el keystore de debug del repo y el respaldo de firma con él.
+- Cobertura JaCoCo (`jacocoTestReport`) y reporte de Android Lint en `build/reports/lint-results-debug.xml` para Sonar.
+- `testTagsAsResourceId` en la raíz e identificadores `auth-title` y `auth-switch` en la pantalla de acceso, para la suite E2E `saveio` y los experimentos de chaos CE-301 a CE-306 (release).
+
+### Fixed
+
+- El recordatorio diario maneja explícitamente la `SecurityException` si se revoca el permiso de notificaciones (Android Lint `MissingPermission`).
+
+## [2.0.0] - 2026-12-20
+
+### Added
+
+- App nativa Android (Kotlin, Jetpack Compose) con carteras propias y compartidas, gastos, ingresos, categorías, informes, exportación CSV/PDF, recordatorio diario y login con correo o Google (Supabase).
