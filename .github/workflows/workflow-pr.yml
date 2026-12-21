@@ -25,6 +25,4 @@ jobs:
       actions: read
       id-token: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-pr.yml@main
-    with:
-      branching-strategy: tbd
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

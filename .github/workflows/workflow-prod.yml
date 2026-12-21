@@ -29,6 +29,4 @@ jobs:
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-prod.yml@main
     with:
       release-tag: ${{ inputs.release-tag }}
-      android-package: com.savefinancial.saveio
-      play-rollout: "0.1"
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

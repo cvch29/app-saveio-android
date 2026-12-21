@@ -18,8 +18,6 @@ jobs:
     permissions:
       contents: read
     uses: cvch29/platform-workflows/.github/workflows/mobile-android-rollout-advance.yml@main
-    with:
-      android-package: com.savefinancial.saveio
     secrets:
       PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
       TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}

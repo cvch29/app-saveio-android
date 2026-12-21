@@ -36,5 +36,4 @@ jobs:
     with:
       version: ${{ inputs.version }}
       reason: ${{ inputs.reason }}
-      android-package: com.savefinancial.saveio
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)
