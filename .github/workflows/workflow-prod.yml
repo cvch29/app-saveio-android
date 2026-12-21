@@ -29,4 +29,5 @@ jobs:
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-prod.yml@main
     with:
       release-tag: ${{ inputs.release-tag }}
+      build-task: ":app:bundleRelease :app:assembleRelease"
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)
