@@ -5,7 +5,7 @@ import com.savefinancial.saveio.data.NuevoGasto
 import com.savefinancial.saveio.data.NuevoIngreso
 import com.savefinancial.saveio.data.Repo
 import com.savefinancial.saveio.domain.Recurrencia
-import com.savefinancial.saveio.domain.RecurrentesStore
+import com.savefinancial.saveio.data.RecurrentesStore
 import com.savefinancial.saveio.ui.components.customCategorias
 import com.savefinancial.saveio.ui.components.isoTimestamp
 import java.time.LocalDate

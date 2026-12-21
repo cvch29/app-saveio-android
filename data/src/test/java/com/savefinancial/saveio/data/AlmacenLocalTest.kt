@@ -1,10 +1,7 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.data
 
 import android.content.Context
-import com.savefinancial.saveio.domain.BudgetStore
-import com.savefinancial.saveio.domain.CategoryBudgetStore
 import com.savefinancial.saveio.domain.Recurrente
-import com.savefinancial.saveio.domain.RecurrentesStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -13,31 +13,58 @@ SaveIO para **Android nativo**: finanzas personales con carteras compartidas (ga
 | `workflow-rollback.yml` | manual | `halt` del rollout en Google Play | `workflow-mobile-android-rollback` |
 | `workflow-rollout-advance.yml` | lunes a viernes y manual | Avanza el rollout por fases | `mobile-android-rollout-advance` |
 
-`applicationId`: `com.savefinancial.saveio`. El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`android.injected.signing.*`). Sin ellas, `assembleRelease` genera un APK sin firmar; para firmar localmente define `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS` y `KEY_PASSWORD`.
+El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`android.injected.signing.*`). Sin ellas, `assembleRelease` genera un APK sin firmar; para firmar localmente define `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS` y `KEY_PASSWORD`.
+
+## Módulos y ediciones
+
+| Módulo | Tipo | Contenido |
+|---|---|---|
+| `:app` | Aplicación Android con flavors | Pantallas, componentes, sesión, recordatorio |
+| `:data` | Librería Android sin flavors | Cliente Supabase, modelos, `Repo` y datos guardados en el dispositivo |
+| `:domain` | Kotlin puro (JVM) | Cálculos: informes, división de gastos y recurrentes |
+
+`:app` depende de `:data` y `:domain`; `:data` depende de `:domain`.
+
+| Edición (flavor) | `applicationId` | Nombre | Deep links |
+|---|---|---|---|
+| `personal` (por defecto) | `com.savefinancial.saveio` | SaveIO | `saveio://` |
+| `negocios` | `com.savefinancial.saveio.negocios` | SaveIO Negocios | `saveionegocios://` |
+
+Lo propio de cada edición está en `app/src/personal` y `app/src/negocios`; sus pruebas, en `app/src/testPersonal` y `app/src/testNegocios`.
+
+En CI, los PR y los push usan `personal`. Para `negocios`, ejecuta `pr` o `dev` a mano y elige la edición. Release y prod publican solo `personal`: cada versión certificada corresponde a una edición. Para distribuir `negocios` desde `dev` hace falta su app en Firebase, con el ID en la variable `FIREBASE_APP_ID_ANDROID_NEGOCIOS`.
+
+Los tasks permitidos están en `platform-actions/shared/build-task/allowlist.yml`.
 
 ## Desarrollo local
 
 Requisitos: JDK 17+ y Android SDK (la plataforma 37.1 se descarga sola si las licencias están aceptadas).
 
 ```bash
-./gradlew lintDebug testDebugUnitTest jacocoTestReport assembleDebug   # lo mismo que corre el PR
-./gradlew bundleRelease                                                # AAB release
+# lo mismo que corre el PR
+./gradlew :app:lintPersonalDebug :app:testPersonalDebugUnitTest :jacocoPersonalReport :app:assemblePersonalDebug
+# las dos ediciones
+./gradlew jacocoTestReport assembleDebug
+# AAB release
+./gradlew :app:bundlePersonalRelease
 ```
 
-Estructura: `data/` (cliente Supabase, modelos, repositorio), `ui/components/` (componentes compartidos, íconos, realtime), `ui/screens/` (una pantalla por archivo), `ui/AppViewModel.kt` (sesión, carteras y navegación).
+Estructura de `:app`: `ui/components/` (componentes compartidos, íconos, realtime), `ui/screens/` (una pantalla por archivo), `ui/AppViewModel.kt` (sesión, carteras y navegación).
 
 ## Pruebas
 
 | Tipo | Ubicación |
 |------|-----------|
-| Unitarias (Analytics, categorías, formato, errores, CSV) | `app/src/test` |
+| Unitarias de cálculos | `domain/src/test` |
+| Unitarias de `Repo` y datos del dispositivo | `data/src/test` |
+| Unitarias de categorías, formato, errores y CSV | `app/src/test` |
 | UI: validaciones de login, registro y recuperación | `app/src/androidTest` |
 | UI: recorrido completo contra el backend | `EndToEndTest` |
 
 Las pruebas de recorrido usan una cuenta de prueba que se pasa al ejecutar; sin credenciales se omiten.
 
 ```bash
-./gradlew connectedDebugAndroidTest \
+./gradlew :app:connectedPersonalDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.qaEmail=<correo> \
   -Pandroid.testInstrumentationRunnerArguments.qaPassword=<contraseña>
 ```
@@ -59,12 +86,12 @@ El backend es Supabase (esquema y migraciones en el repo `saveio`). La URL y la 
 
 ## Deep links / OAuth
 
-La app registra el esquema `saveio://`:
+La edición `personal` registra el esquema `saveio://` y `negocios`, `saveionegocios://`:
 
 - `saveio://login`: retorno del login con Google.
 - `saveio://reset-confirm`: enlace de recuperación de contraseña.
 
-Ambas URLs deben estar en **Supabase → Authentication → URL Configuration → Redirect URLs**.
+Las URLs de cada edición que se use deben estar en **Supabase → Authentication → URL Configuration → Redirect URLs**.
 
 ## Versionado
 

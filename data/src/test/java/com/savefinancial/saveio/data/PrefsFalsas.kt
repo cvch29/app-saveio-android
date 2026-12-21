@@ -1,4 +1,4 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.data
 
 import android.content.Context
 import android.content.SharedPreferences

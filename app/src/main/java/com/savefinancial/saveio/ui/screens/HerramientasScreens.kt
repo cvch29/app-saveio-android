@@ -43,7 +43,7 @@ import com.savefinancial.saveio.domain.Liquidacion
 import com.savefinancial.saveio.domain.Pago
 import com.savefinancial.saveio.domain.Recurrencia
 import com.savefinancial.saveio.domain.Recurrente
-import com.savefinancial.saveio.domain.RecurrentesStore
+import com.savefinancial.saveio.data.RecurrentesStore
 import com.savefinancial.saveio.domain.SaldoMiembro
 import com.savefinancial.saveio.domain.Split
 import com.savefinancial.saveio.domain.Transferencia

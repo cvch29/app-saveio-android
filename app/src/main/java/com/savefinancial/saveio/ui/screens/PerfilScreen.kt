@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.savefinancial.saveio.BuildConfig
+import com.savefinancial.saveio.Edicion
 import com.savefinancial.saveio.data.Repo
 import com.savefinancial.saveio.data.currentUserEmail
 import com.savefinancial.saveio.ui.LocalApp
@@ -103,7 +104,7 @@ fun PerfilScreen() {
             MenuItem("lock-closed-outline", C.primary, "Cambiar contraseña", Route.CambiarPassword),
             MenuItem("shield-checkmark-outline", C.indigo, "Privacidad", Route.Privacidad),
             MenuItem("help-circle-outline", C.celeste, "Ayuda", Route.Ayuda),
-            MenuItem("information-circle-outline", C.textMuted, "Versión ${BuildConfig.VERSION_NAME}", null),
+            MenuItem("information-circle-outline", C.textMuted, Edicion.etiqueta(BuildConfig.VERSION_NAME), null),
         ),
     )
 

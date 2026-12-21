@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "app-saveio-android"
-include(":app")
+include(":app", ":data", ":domain")

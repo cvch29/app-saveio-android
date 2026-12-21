@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      edicion:
+        description: "Edición (flavor) a compilar"
+        type: choice
+        options: [personal, negocios]
+        default: personal
 
 permissions:
   contents: read
@@ -23,5 +29,6 @@ jobs:
       id-token: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-dev.yml@main
     with:
-      build-task: ":app:bundleRelease :app:assembleRelease"
+      build-task: ${{ inputs.edicion == 'negocios' && ':app:bundleNegociosRelease :app:assembleNegociosRelease' || ':app:bundlePersonalRelease :app:assemblePersonalRelease' }}
+      firebase-app-id-android: ${{ inputs.edicion == 'negocios' && (vars.FIREBASE_APP_ID_ANDROID_NEGOCIOS || 'sin-configurar') || '' }}
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

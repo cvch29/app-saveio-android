@@ -5,8 +5,13 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 
 ## [Unreleased]
 
+### Added
+
+- Ediciones `personal` (la app actual, mismo `applicationId`) y `negocios` (`com.savefinancial.saveio.negocios`, deep links `saveionegocios://`).
+
 ### Changed
 
+- Código separado en los módulos `:app`, `:data` y `:domain`; `jacocoPersonalReport`, `jacocoNegociosReport` y `jacocoTestReport` en la raíz reúnen la cobertura de todos.
 - Proyecto separado del repo `saveio` (carpeta `android/`) e integrado a los pipelines de plataforma (`workflow-mobile-android-*`).
 - Versión y firma de release las inyecta el pipeline (`-PversionName`, `-PversionCode`, `android.injected.signing.*`); se quitó el keystore de debug del repo y el respaldo de firma con él.
 - Cobertura JaCoCo (`jacocoTestReport`) y reporte de Android Lint en `build/reports/lint-results-debug.xml` para Sonar.
@@ -15,7 +20,7 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 
 ### Security
 
-- `allowBackup="false"`: los datos guardados en el dispositivo (presupuestos, recurrentes, preferencias) ya no entran en las copias de seguridad de Android.
+- `allowBackup="false"`: los datos guardados en el dispositivo (presupuestos, recurrentes, preferencias) ya no entran en las copias de seguridad de Android; `dataExtractionRules` los excluye también de la transferencia entre dispositivos.
 
 ### Fixed
 

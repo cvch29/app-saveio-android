@@ -1,14 +1,5 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.domain
 
-import com.savefinancial.saveio.domain.Analytics
-import com.savefinancial.saveio.domain.BudgetLevel
-import com.savefinancial.saveio.domain.Liquidacion
-import com.savefinancial.saveio.domain.Mov
-import com.savefinancial.saveio.domain.Pago
-import com.savefinancial.saveio.domain.Recurrencia
-import com.savefinancial.saveio.domain.Recurrente
-import com.savefinancial.saveio.domain.Split
-import com.savefinancial.saveio.domain.Transferencia
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

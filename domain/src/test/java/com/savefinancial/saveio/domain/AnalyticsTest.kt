@@ -1,8 +1,5 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.domain
 
-import com.savefinancial.saveio.domain.Analytics
-import com.savefinancial.saveio.domain.BudgetLevel
-import com.savefinancial.saveio.domain.Mov
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -1,6 +1,5 @@
 package com.savefinancial.saveio.data
 
-import com.savefinancial.saveio.BuildConfig
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
@@ -16,6 +15,11 @@ internal val supabaseJson = Json {
     explicitNulls = false
 }
 
+/** Lo fija la app al iniciar, antes del primer uso de [supabase]: cada edición tiene su esquema de deep link. */
+object SupabaseConfig {
+    var esquema: String = "saveio"
+}
+
 /** Cliente único de Supabase (equivalente a lib/supabase.ts). */
 val supabase: SupabaseClient by lazy {
     createSupabaseClient(
@@ -24,8 +28,8 @@ val supabase: SupabaseClient by lazy {
     ) {
         defaultSerializer = KotlinXSerializer(supabaseJson)
         install(Auth) {
-            // Deep link de retorno del OAuth: saveio://login
-            scheme = "saveio"
+            // Deep link de retorno del OAuth: <esquema>://login
+            scheme = SupabaseConfig.esquema
             host = "login"
         }
         install(Postgrest)

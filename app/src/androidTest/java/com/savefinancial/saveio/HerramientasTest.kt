@@ -15,7 +15,7 @@ import com.savefinancial.saveio.data.NuevoGasto
 import com.savefinancial.saveio.data.NuevoIngreso
 import com.savefinancial.saveio.data.Repo
 import com.savefinancial.saveio.data.supabase
-import com.savefinancial.saveio.domain.RecurrentesStore
+import com.savefinancial.saveio.data.RecurrentesStore
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.auth.providers.builtin.Email

@@ -1,13 +1,5 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.data
 
-import com.savefinancial.saveio.data.Cartera
-import com.savefinancial.saveio.data.CarteraNombre
-import com.savefinancial.saveio.data.Consultas
-import com.savefinancial.saveio.data.Invitacion
-import com.savefinancial.saveio.data.NuevaLiquidacion
-import com.savefinancial.saveio.data.NuevoGasto
-import com.savefinancial.saveio.data.NuevoIngreso
-import com.savefinancial.saveio.data.supabaseJson
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.serializer.KotlinXSerializer
