@@ -25,4 +25,6 @@ jobs:
       actions: read
       id-token: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-pr.yml@main
+    with:
+      build-task: ":app:lintDebug :app:testDebugUnitTest :app:jacocoTestReport :app:assembleDebug"
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)
