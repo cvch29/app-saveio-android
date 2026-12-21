@@ -13,6 +13,10 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 - Pruebas unitarias de `Repo` (cliente Supabase con servidor simulado) y de los datos guardados en el dispositivo. `Repo` recibe el cliente por constructor (`Consultas`) para poder probarlo; su uso no cambia.
 - `testTagsAsResourceId` en la raíz e identificadores `auth-title` y `auth-switch` en la pantalla de acceso, para la suite E2E `saveio` y los experimentos de chaos CE-301 a CE-306 (release).
 
+### Security
+
+- `allowBackup="false"`: los datos guardados en el dispositivo (presupuestos, recurrentes, preferencias) ya no entran en las copias de seguridad de Android.
+
 ### Fixed
 
 - El recordatorio diario maneja explícitamente la `SecurityException` si se revoca el permiso de notificaciones (Android Lint `MissingPermission`).
