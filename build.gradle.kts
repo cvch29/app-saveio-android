@@ -1,3 +1,13 @@
+buildscript {
+    dependencies {
+        constraints {
+            classpath("org.bouncycastle:bcprov-jdk18on:1.87")
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
+            classpath("org.bouncycastle:bcutil-jdk18on:1.87")
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -23,8 +33,20 @@ listOf("Personal", "Negocios").forEach { edicion ->
     }
 }
 
-tasks.register("jacocoTestReport") {
+tasks.register("jacocoUnitTestReport") {
     group = "verification"
-    description = "Cobertura JaCoCo de todos los módulos y ediciones"
+    description = "Pruebas unitarias y cobertura JaCoCo de todos los módulos y ediciones"
     dependsOn("jacocoPersonalReport", "jacocoNegociosReport")
+}
+
+tasks.register("prCheck") {
+    group = "verification"
+    description = "Lint, pruebas con cobertura y armado de las dos ediciones, igual que el PR"
+    dependsOn(
+        ":app:lintPersonalDebug",
+        ":app:lintNegociosDebug",
+        "jacocoUnitTestReport",
+        ":app:assemblePersonalDebug",
+        ":app:assembleNegociosDebug",
+    )
 }
