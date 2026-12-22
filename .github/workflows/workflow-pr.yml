@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: "25 5 * * *"
   workflow_dispatch:
+    inputs:
+      edicion:
+        description: "Edición (flavor) a compilar"
+        type: choice
+        options: [personal, negocios]
+        default: personal
 
 permissions:
   contents: read
@@ -26,5 +32,5 @@ jobs:
       id-token: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-pr.yml@main
     with:
-      branching-strategy: tbd
+      build-task: ${{ inputs.edicion == 'negocios' && ':app:lintNegociosDebug :app:testNegociosDebugUnitTest :jacocoNegociosReport :app:assembleNegociosDebug' || ':app:lintPersonalDebug :app:testPersonalDebugUnitTest :jacocoPersonalReport :app:assemblePersonalDebug' }}
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

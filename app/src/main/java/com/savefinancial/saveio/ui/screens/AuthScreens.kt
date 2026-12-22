@@ -47,7 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.savefinancial.saveio.SessionPrefs
+import com.savefinancial.saveio.BuildConfig
+import com.savefinancial.saveio.data.SessionPrefs
 import com.savefinancial.saveio.ui.components.AuthScaffold
 import com.savefinancial.saveio.ui.components.BrandButton
 import com.savefinancial.saveio.ui.components.BrandCheck
@@ -231,7 +232,7 @@ fun ResetPasswordScreen() {
         loading = true
         scope.launch {
             try {
-                supabase.auth.resetPasswordForEmail(email.trim(), redirectUrl = "saveio://reset-confirm")
+                supabase.auth.resetPasswordForEmail(email.trim(), redirectUrl = "${BuildConfig.AUTH_SCHEME}://reset-confirm")
                 sent = true
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

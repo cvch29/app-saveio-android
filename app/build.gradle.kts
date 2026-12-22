@@ -23,9 +23,22 @@ android {
         versionName = secret("versionName") ?: secret("VERSION_NAME") ?: "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-        buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL") ?: "https://mbjypymwvkchjaqajypz.supabase.co"}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secret("SUPABASE_ANON_KEY") ?: "sb_publishable_AdmUGMPebS3MLHh4_NrjTA_Oq4FNHNi"}\"")
+    flavorDimensions += "edicion"
+    productFlavors {
+        create("personal") {
+            dimension = "edicion"
+            isDefault = true
+            manifestPlaceholders["authScheme"] = "saveio"
+            buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
+        }
+        create("negocios") {
+            dimension = "edicion"
+            applicationIdSuffix = ".negocios"
+            manifestPlaceholders["authScheme"] = "saveionegocios"
+            buildConfigField("String", "AUTH_SCHEME", "\"saveionegocios\"")
+        }
     }
 
     signingConfigs {
@@ -60,16 +73,48 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     lint {
         abortOnError = true
         checkReleaseBuilds = true
-        xmlReport = true
-        xmlOutput = file("build/reports/lint-results-debug.xml")
+        checkDependencies = true
     }
 }
 
-
 dependencies {
+    implementation(project(":data"))
+    implementation(project(":domain"))
+    implementation(project(":core:common"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:storage"))
+    implementation(project(":core:featureflags"))
+    implementation(project(":core:logging"))
+    implementation(project(":core:analytics"))
+    implementation(project(":feature:presupuestos:domain"))
+    implementation(project(":feature:presupuestos:ui"))
+    implementation(project(":feature:tendencias:domain"))
+    implementation(project(":feature:tendencias:ui"))
+    implementation(project(":feature:calendario:domain"))
+    implementation(project(":feature:calendario:ui"))
+    implementation(project(":feature:busqueda:domain"))
+    implementation(project(":feature:busqueda:ui"))
+    implementation(project(":feature:vencimientos:domain"))
+    implementation(project(":feature:vencimientos:ui"))
+    implementation(project(":feature:seguridad:domain"))
+    implementation(project(":feature:seguridad:ui"))
+    implementation(project(":feature:importar:domain"))
+    implementation(project(":feature:importar:ui"))
+    implementation(project(":feature:conversor:domain"))
+    implementation(project(":feature:conversor:ui"))
+    implementation(project(":feature:sincronizacion:domain"))
+    implementation(project(":feature:sincronizacion:ui"))
+    implementation(project(":feature:ajustes:domain"))
+    implementation(project(":feature:ajustes:ui"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -97,10 +142,4 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     debugImplementation(libs.compose.ui.test.manifest)
-}
-
-tasks.register("jacocoTestReport") {
-    group = "verification"
-    description = "Cobertura JaCoCo de las pruebas unitarias debug"
-    dependsOn("createDebugUnitTestCoverageReport")
 }

@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
     /** Retorno del OAuth de Google y enlaces de recuperación (saveio://...). */
     private fun handleAuthDeeplink(intent: Intent?) {
         val data = intent?.data ?: return
-        if (data.scheme != "saveio") return
+        if (data.scheme != BuildConfig.AUTH_SCHEME) return
         if (data.host == "reset-confirm") vm.passwordRecovery = true
         runCatching { supabase.handleDeeplinks(intent) }
     }

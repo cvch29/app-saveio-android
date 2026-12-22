@@ -87,8 +87,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import com.savefinancial.saveio.domain.Analytics
 import com.savefinancial.saveio.domain.BudgetLevel
-import com.savefinancial.saveio.domain.BudgetStore
-import com.savefinancial.saveio.domain.CategoryBudgetStore
+import com.savefinancial.saveio.data.BudgetStore
+import com.savefinancial.saveio.data.CategoryBudgetStore
 import com.savefinancial.saveio.domain.Mov
 import com.savefinancial.saveio.ui.components.AnimatedAmount
 import com.savefinancial.saveio.ui.components.GlassCircle

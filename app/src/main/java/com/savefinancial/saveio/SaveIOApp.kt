@@ -1,23 +1,30 @@
 package com.savefinancial.saveio
 
 import android.app.Application
-import android.content.Context
+import android.util.Log
+import com.savefinancial.saveio.core.logging.Nivel
+import com.savefinancial.saveio.core.logging.Registro
+import com.savefinancial.saveio.data.SessionPrefs
+import com.savefinancial.saveio.data.SupabaseConfig
 import com.savefinancial.saveio.data.supabase
 import io.github.jan.supabase.auth.SignOutScope
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
-/** Preferencia "Mantener sesión iniciada" (se guarda al iniciar sesión). */
-object SessionPrefs {
-    private const val PREFS = "saveio_session"
-    fun keep(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("keep", true)
-    fun setKeep(ctx: Context, v: Boolean) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("keep", v).apply()
-}
-
 class SaveIOApp : Application() {
+    lateinit var servicios: Servicios
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        Registro.nivelMinimo = if (BuildConfig.DEBUG) Nivel.DEBUG else Nivel.ADVERTENCIA
+        Registro.agregar { nivel, etiqueta, mensaje, error ->
+            val prioridad = when (nivel) { Nivel.DEBUG -> Log.DEBUG; Nivel.INFO -> Log.INFO; Nivel.ADVERTENCIA -> Log.WARN; Nivel.ERROR -> Log.ERROR }
+            Log.println(prioridad, "SaveIO/$etiqueta", if (error == null) mensaje else "$mensaje\n${Log.getStackTraceString(error)}")
+        }
+        servicios = Servicios(this)
+        SupabaseConfig.esquema = BuildConfig.AUTH_SCHEME
         // Si el usuario no quiso mantener la sesión, se cierra al volver a abrir la app
         if (!SessionPrefs.keep(this)) MainScope().launch {
             runCatching {

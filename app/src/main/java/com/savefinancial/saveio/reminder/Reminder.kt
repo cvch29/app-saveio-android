@@ -13,6 +13,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import com.savefinancial.saveio.MainActivity
 import com.savefinancial.saveio.R
 import java.util.Calendar
@@ -20,17 +21,17 @@ import java.util.Calendar
 /** Recordatorio diario (20:00) para registrar los gastos del día. */
 object Reminder {
     private const val PREFS = "saveio_prefs"
-    private const val KEY = "daily_reminder"
+    private const val PREF_ENABLED = "daily_reminder"
     private const val CHANNEL = "recordatorios"
     private const val HOUR = 20
 
-    fun isEnabled(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
+    fun isEnabled(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_ENABLED, false)
 
     fun hasPermission(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     fun setEnabled(ctx: Context, enabled: Boolean) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, enabled).apply()
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(PREF_ENABLED, enabled) }
         if (enabled) schedule(ctx) else cancel(ctx)
     }
 
