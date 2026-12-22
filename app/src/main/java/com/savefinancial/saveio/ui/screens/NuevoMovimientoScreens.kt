@@ -1,5 +1,11 @@
 package com.savefinancial.saveio.ui.screens
 
+import androidx.compose.ui.platform.LocalContext
+import com.savefinancial.saveio.Servicios
+import com.savefinancial.saveio.core.common.ErrorApp
+import com.savefinancial.saveio.core.featureflags.Bandera
+import com.savefinancial.saveio.feature.sincronizacion.TipoOperacion
+import com.savefinancial.saveio.servicios
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,6 +102,7 @@ private fun CatGastoOption.toOption() = CatOption(id, nombre, icono, color, bg, 
 @Composable
 fun NuevoGastoScreen() {
     val app = LocalApp.current
+    val servicios = LocalContext.current.servicios
     val alerts = LocalAlerts.current
     val scope = rememberCoroutineScope()
     var cats by remember { mutableStateOf(CATS_GASTO_DEFAULT.map { it.toOption() }) }
@@ -116,17 +123,24 @@ fun NuevoGastoScreen() {
     ) { desc, monto, sel, fecha ->
         val cartera = app.activeCartera ?: return@NuevoMovimiento false
         val finalDesc = if (sel != null) "$desc (${sel.nombre})" else desc
+        val categoriaId = if (sel != null && !sel.isDefault) sel.id else null
         try {
-            Repo.insertGasto(NuevoGasto(finalDesc, monto, cartera.id, if (sel != null && !sel.isDefault) sel.id else null, fecha))
+            Repo.insertGasto(NuevoGasto(finalDesc, monto, cartera.id, categoriaId, fecha))
             app.triggerRefresh(); app.navigate(Route.Gastos); true
         } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e; alerts.show("Error", friendlyError(e)); false }
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            if (guardarSinConexion(servicios, e, TipoOperacion.GASTO, cartera.id, finalDesc, monto, categoriaId, fecha)) {
+                alerts.show("Guardado sin conexión", "El gasto se enviará cuando vuelva la conexión.")
+                app.navigate(Route.Gastos); true
+            } else { alerts.show("Error", friendlyError(e)); false }
+        }
     }
 }
 
 @Composable
 fun NuevoIngresoScreen() {
     val app = LocalApp.current
+    val servicios = LocalContext.current.servicios
     val alerts = LocalAlerts.current
     val cats = remember { CATS_INGRESO.map { CatOption(it.id, it.nombre, it.icon, it.color, it.bg, true) } }
 
@@ -136,11 +150,17 @@ fun NuevoIngresoScreen() {
         cats = cats, defaultIcon = "cash-outline",
     ) { desc, monto, sel, fecha ->
         val cartera = app.activeCartera ?: return@NuevoMovimiento false
+        val categoria = (sel ?: cats.last()).id
         try {
-            Repo.insertIngreso(NuevoIngreso(desc, monto, (sel ?: cats.last()).id, cartera.id, fecha))
+            Repo.insertIngreso(NuevoIngreso(desc, monto, categoria, cartera.id, fecha))
             app.triggerRefresh(); app.navigate(Route.Ingresos); true
         } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e; alerts.show("Error", friendlyError(e)); false }
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            if (guardarSinConexion(servicios, e, TipoOperacion.INGRESO, cartera.id, desc, monto, categoria, fecha)) {
+                alerts.show("Guardado sin conexión", "El ingreso se enviará cuando vuelva la conexión.")
+                app.navigate(Route.Ingresos); true
+            } else { alerts.show("Error", friendlyError(e)); false }
+        }
     }
 }
 
@@ -273,3 +293,10 @@ private fun NuevoMovimiento(
     }
 }
 
+private fun guardarSinConexion(
+    servicios: Servicios, error: Exception, tipo: TipoOperacion, carteraId: String, descripcion: String, monto: Double, categoria: String?, fecha: String?,
+): Boolean {
+    if (!servicios.banderas.activa(Bandera.MOVIMIENTOS_SIN_CONEXION) || ErrorApp.desde(error) !is ErrorApp.SinConexion) return false
+    servicios.cola.encolar(tipo, carteraId, descripcion, monto, categoria, fecha)
+    return true
+}

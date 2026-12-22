@@ -21,7 +21,10 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.launch
 
-enum class Route { Home, Gastos, NuevoGasto, Ingresos, Informe, Perfil, Miembros, Categorias, Exportar, NuevoIngreso, Privacidad, Ayuda, CambiarPassword, Carteras, Recurrentes, Dividir }
+enum class Route {
+    Home, Gastos, NuevoGasto, Ingresos, Informe, Perfil, Miembros, Categorias, Exportar, NuevoIngreso, Privacidad, Ayuda, CambiarPassword, Carteras, Recurrentes, Dividir,
+    Presupuestos, Tendencias, Calendario, Buscar, Vencimientos, Seguridad, Importar, Conversor, Pendientes, Ajustes,
+}
 enum class AuthRoute { Login, Register, ResetPassword }
 
 sealed interface SessionState {

@@ -8,10 +8,14 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 ### Added
 
 - Ediciones `personal` (la app actual, mismo `applicationId`) y `negocios` (`com.savefinancial.saveio.negocios`, deep links `saveionegocios://`).
+- Presupuestos por categoría con proyección, tendencias y gastos inusuales, calendario de gastos y búsqueda con filtros.
+- Pagos por vencer con aviso al abrir la app, bloqueo con PIN, importación de CSV y conversor de monedas.
+- Movimientos guardados sin conexión, que se envían solos al volver la red.
+- Ajustes: día de inicio del período, moneda, días de aviso y activación de funciones por dispositivo.
 
 ### Changed
 
-- Código separado en los módulos `:app`, `:data` y `:domain`; `jacocoPersonalReport`, `jacocoNegociosReport` y `jacocoTestReport` en la raíz reúnen la cobertura de todos.
+- Código separado en 36 módulos (`:app`, `:data`, `:domain`, 13 de `core` y 20 de funcionalidades) con plugins de convención en `build-logic`; `jacocoPersonalReport`, `jacocoNegociosReport` y `jacocoTestReport` reúnen la cobertura de todos.
 - Proyecto separado del repo `saveio` (carpeta `android/`) e integrado a los pipelines de plataforma (`workflow-mobile-android-*`).
 - Versión y firma de release las inyecta el pipeline (`-PversionName`, `-PversionCode`, `android.injected.signing.*`); se quitó el keystore de debug del repo y el respaldo de firma con él.
 - Cobertura JaCoCo (`jacocoTestReport`) y reporte de Android Lint en `build/reports/lint-results-debug.xml` para Sonar.

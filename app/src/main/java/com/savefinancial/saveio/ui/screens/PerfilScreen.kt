@@ -1,5 +1,7 @@
 package com.savefinancial.saveio.ui.screens
 
+import com.savefinancial.saveio.core.featureflags.Bandera
+import com.savefinancial.saveio.servicios
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,16 +94,32 @@ fun PerfilScreen() {
         runCatching { Repo.gastosMontos(ids) }.getOrNull()?.let { list -> totalG = list.size; totalAmt = list.sumOf { it.monto } }
     }
 
-    val sections = listOf(
-        "Herramientas" to listOf(
+    val banderas = context.servicios.banderas
+    val pendientes = remember { context.servicios.cola.todas().size }
+    val analisis = listOfNotNull(
+        MenuItem("pie-chart-outline", C.primary, "Presupuestos", Route.Presupuestos).takeIf { banderas.activa(Bandera.PRESUPUESTOS) },
+        MenuItem("trending-up-outline", C.indigo, "Tendencias", Route.Tendencias).takeIf { banderas.activa(Bandera.TENDENCIAS) },
+        MenuItem("calendar-outline", C.cian, "Calendario de gastos", Route.Calendario).takeIf { banderas.activa(Bandera.CALENDARIO) },
+        MenuItem("search-outline", C.marino, "Buscar movimientos", Route.Buscar).takeIf { banderas.activa(Bandera.BUSQUEDA) },
+        MenuItem("receipt-outline", C.primary, "Pagos por vencer", Route.Vencimientos).takeIf { banderas.activa(Bandera.VENCIMIENTOS) },
+    )
+    val sections = listOfNotNull(
+        ("Análisis y control" to analisis).takeIf { analisis.isNotEmpty() },
+        "Herramientas" to listOfNotNull(
             MenuItem("repeat-outline", C.primary, "Gastos recurrentes", Route.Recurrentes),
             MenuItem("split-outline", C.cian, "Dividir gastos", Route.Dividir),
             MenuItem("pricetags-outline", C.primary, "Categorías", Route.Categorias),
             MenuItem("download-outline", C.marino, "Exportar datos", Route.Exportar),
             MenuItem("people-outline", C.indigo, "Compartir cartera", Route.Miembros),
+            MenuItem("document-text-outline", C.cian, "Importar CSV", Route.Importar).takeIf { banderas.activa(Bandera.IMPORTAR_CSV) },
+            MenuItem("cash-outline", C.marino, "Conversor de monedas", Route.Conversor).takeIf { banderas.activa(Bandera.CONVERSOR) },
+            MenuItem("send", C.orange, if (pendientes == 0) "Pendientes de enviar" else "Pendientes de enviar ($pendientes)", Route.Pendientes)
+                .takeIf { banderas.activa(Bandera.MOVIMIENTOS_SIN_CONEXION) },
         ),
-        "Cuenta" to listOf(
+        "Cuenta" to listOfNotNull(
             MenuItem("lock-closed-outline", C.primary, "Cambiar contraseña", Route.CambiarPassword),
+            MenuItem("lock-open-outline", C.indigo, "Bloqueo con PIN", Route.Seguridad).takeIf { banderas.activa(Bandera.BLOQUEO_PIN) },
+            MenuItem("construct-outline", C.pizarra, "Ajustes", Route.Ajustes),
             MenuItem("shield-checkmark-outline", C.indigo, "Privacidad", Route.Privacidad),
             MenuItem("help-circle-outline", C.celeste, "Ayuda", Route.Ayuda),
             MenuItem("information-circle-outline", C.textMuted, Edicion.etiqueta(BuildConfig.VERSION_NAME), null),

@@ -85,15 +85,44 @@ import com.savefinancial.saveio.ui.screens.PerfilScreen
 import com.savefinancial.saveio.ui.screens.RegisterScreen
 import com.savefinancial.saveio.ui.screens.ResetPasswordScreen
 import com.savefinancial.saveio.ui.theme.C
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.savefinancial.saveio.core.analytics.Evento
+import com.savefinancial.saveio.core.featureflags.Bandera
+import com.savefinancial.saveio.feature.ajustes.Preferencias
+import com.savefinancial.saveio.feature.ajustes.ui.AjustesScreen
+import com.savefinancial.saveio.feature.busqueda.ui.BusquedaScreen
+import com.savefinancial.saveio.feature.calendario.ui.CalendarioScreen
+import com.savefinancial.saveio.feature.conversor.ui.ConversorScreen
+import com.savefinancial.saveio.feature.importar.ui.ImportarScreen
+import com.savefinancial.saveio.feature.presupuestos.ui.PresupuestosScreen
+import com.savefinancial.saveio.feature.seguridad.ui.PantallaBloqueo
+import com.savefinancial.saveio.feature.seguridad.ui.SeguridadScreen
+import com.savefinancial.saveio.feature.sincronizacion.ui.PendientesScreen
+import com.savefinancial.saveio.feature.sincronizacion.ui.sincronizar
+import com.savefinancial.saveio.feature.tendencias.ui.TendenciasScreen
+import com.savefinancial.saveio.feature.vencimientos.ui.VencimientosScreen
+import com.savefinancial.saveio.servicios
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 val LocalApp = staticCompositionLocalOf<AppViewModel> { error("AppViewModel no provisto") }
+val LocalPreferencias = staticCompositionLocalOf { Preferencias() }
 
 @Composable
 fun SaveIORoot(vm: AppViewModel = viewModel()) {
     val alerts = remember { AlertController() }
     var showSplash by rememberSaveable { mutableStateOf(true) }
+    val servicios = androidx.compose.ui.platform.LocalContext.current.servicios
+    var preferencias by remember { mutableStateOf(servicios.preferencias.leer()) }
+    var bloqueada by rememberSaveable { mutableStateOf(servicios.bloqueo.activo) }
+    var salida by remember { mutableStateOf<Instant?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { salida = Instant.now() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (salida != null && servicios.banderas.activa(Bandera.BLOQUEO_PIN) && servicios.bloqueo.debeBloquear(salida, preferencias.minutosBloqueo)) bloqueada = true
+    }
 
     // Íconos claros en la barra de estado sobre pantallas con encabezado oscuro
     val view = androidx.compose.ui.platform.LocalView.current
@@ -104,12 +133,18 @@ fun SaveIORoot(vm: AppViewModel = viewModel()) {
         androidx.core.view.WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTop
     }
 
-    CompositionLocalProvider(LocalApp provides vm, LocalAlerts provides alerts) {
+    CompositionLocalProvider(LocalApp provides vm, LocalAlerts provides alerts, LocalPreferencias provides preferencias) {
         Box(Modifier.fillMaxSize().background(C.bg)) {
             when (vm.session) {
                 SessionState.Loading -> Unit
                 SessionState.LoggedOut -> AuthFlow(vm)
-                is SessionState.LoggedIn -> MainFlow(vm)
+                is SessionState.LoggedIn -> if (bloqueada && servicios.bloqueo.activo && servicios.banderas.activa(Bandera.BLOQUEO_PIN)) {
+                    PantallaBloqueo(servicios.bloqueo, onDesbloquear = { bloqueada = false }) {
+                        servicios.bloqueo.olvidar()
+                        bloqueada = false
+                        vm.signOut()
+                    }
+                } else MainFlow(vm) { preferencias = it }
             }
             if (showSplash) com.savefinancial.saveio.ui.components.AuthSplash { showSplash = false }
         }
@@ -130,20 +165,36 @@ private fun AuthFlow(vm: AppViewModel) {
 }
 
 @Composable
-private fun MainFlow(vm: AppViewModel) {
+private fun MainFlow(vm: AppViewModel, onPreferencias: (Preferencias) -> Unit) {
     if (vm.passwordRecovery) { CambiarPasswordScreen(recovery = true); return }
     BackHandler(enabled = vm.stack.size > 1) { vm.back() }
     // Movimientos recurrentes vencidos: se registran al abrir la app (una vez cargadas las carteras)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val alerts = com.savefinancial.saveio.ui.components.LocalAlerts.current
+    val servicios = ctx.servicios
+    val preferencias = LocalPreferencias.current
     LaunchedEffect(vm.carterasLoaded) {
         if (!vm.carterasLoaded || vm.carteras.isEmpty()) return@LaunchedEffect
+        val avisos = mutableListOf<String>()
         val n = RecurrentesRunner.ejecutar(ctx, vm.carteras.map { it.id }.toSet())
-        if (n > 0) {
-            vm.triggerRefresh()
-            alerts.show("Recurrentes registrados", if (n == 1) "Se registró 1 movimiento recurrente." else "Se registraron $n movimientos recurrentes.")
+        if (n > 0) avisos += if (n == 1) "Se registró 1 movimiento recurrente." else "Se registraron $n movimientos recurrentes."
+        if (servicios.banderas.activa(Bandera.MOVIMIENTOS_SIN_CONEXION) && servicios.cola.pendientes().isNotEmpty()) {
+            val r = sincronizar(servicios.cola)
+            servicios.analitica.registrar(Evento.SincronizacionTerminada(r.enviadas, r.pendientes))
+            if (r.enviadas > 0) avisos += if (r.enviadas == 1) "Se envió 1 movimiento guardado sin conexión." else "Se enviaron ${r.enviadas} movimientos guardados sin conexión."
         }
+        if (n > 0 || avisos.isNotEmpty()) vm.triggerRefresh()
+        val hoy = LocalDate.now().toString()
+        if (servicios.banderas.activa(Bandera.VENCIMIENTOS) && servicios.ajustes.texto(AVISO_VENCIMIENTOS) != hoy) {
+            val porAtender = servicios.vencimientos.porAtender(preferencias.diasAviso)
+            if (porAtender.isNotEmpty()) {
+                servicios.ajustes.guardarTexto(AVISO_VENCIMIENTOS, hoy)
+                avisos += if (porAtender.size == 1) "Tienes 1 pago vencido o por vencer: ${porAtender.first().vencimiento.nombre}." else "Tienes ${porAtender.size} pagos vencidos o por vencer."
+            }
+        }
+        if (avisos.isNotEmpty()) alerts.show("Novedades", avisos.joinToString("\n"))
     }
+    LaunchedEffect(vm.current) { servicios.analitica.registrar(Evento.PantallaVista(vm.current.name)) }
     Box(Modifier.fillMaxSize()) {
         // El contenido termina detrás de la barra flotante (efecto vidrio)
         val sinBarra = vm.current == Route.NuevoGasto || vm.current == Route.NuevoIngreso
@@ -166,6 +217,22 @@ private fun MainFlow(vm: AppViewModel) {
                     Route.Carteras -> CarterasScreen()
                     Route.Recurrentes -> com.savefinancial.saveio.ui.screens.RecurrentesScreen()
                     Route.Dividir -> com.savefinancial.saveio.ui.screens.DividirScreen()
+                    Route.Presupuestos -> PresupuestosScreen(vm.activeCartera, preferencias.diaCorte) { vm.back() }
+                    Route.Tendencias -> TendenciasScreen(vm.activeCartera, preferencias.diaCorte) { vm.back() }
+                    Route.Calendario -> CalendarioScreen(vm.activeCartera) { vm.back() }
+                    Route.Buscar -> BusquedaScreen(vm.activeCartera) { vm.back() }
+                    Route.Vencimientos -> VencimientosScreen(preferencias.diasAviso) { vm.back() }
+                    Route.Seguridad -> SeguridadScreen(
+                        servicios.bloqueo, preferencias.minutosBloqueo, Preferencias.MINUTOS_BLOQUEO,
+                        onMinutos = { m -> servicios.preferencias.guardar(preferencias.copy(minutosBloqueo = m)).valorOrNull()?.let(onPreferencias) },
+                    ) { vm.back() }
+                    Route.Importar -> ImportarScreen(vm.activeCartera, onBack = { vm.back() }) { n ->
+                        servicios.analitica.registrar(Evento.ImportacionTerminada(n, 0))
+                        vm.triggerRefresh()
+                    }
+                    Route.Conversor -> ConversorScreen(preferencias.moneda) { vm.back() }
+                    Route.Pendientes -> PendientesScreen(servicios.cola, onSincronizado = { vm.triggerRefresh() }) { vm.back() }
+                    Route.Ajustes -> AjustesScreen(servicios.preferencias, servicios.banderas, onPreferencias) { vm.back() }
                 }
             }
         }
@@ -196,3 +263,4 @@ private val LIQUID_TABS = listOf(
     LiquidTab(Route.Informe, "Informe", "bar-chart-outline", "bar-chart"),
 )
 
+private const val AVISO_VENCIMIENTOS = "vencimientos.ultimo_aviso"

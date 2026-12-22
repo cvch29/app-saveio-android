@@ -17,13 +17,30 @@ El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`
 
 ## Módulos y ediciones
 
-| Módulo | Tipo | Contenido |
-|---|---|---|
-| `:app` | Aplicación Android con flavors | Pantallas, componentes, sesión, recordatorio |
-| `:data` | Librería Android sin flavors | Cliente Supabase, modelos, `Repo` y datos guardados en el dispositivo |
-| `:domain` | Kotlin puro (JVM) | Cálculos: informes, división de gastos y recurrentes |
+36 módulos. La configuración común está en los plugins de `build-logic` (`saveio.jvm.library`, `saveio.android.library`, `saveio.android.compose`, `saveio.feature.ui`).
 
-`:app` depende de `:data` y `:domain`; `:data` depende de `:domain`.
+| Grupo | Módulos | Contenido |
+|---|---|---|
+| App | `:app` | Navegación, menú, sesión y conexión de las funcionalidades |
+| Datos | `:data`, `:domain` | Supabase y cálculos existentes (informes, división, recurrentes) |
+| Core (Kotlin puro) | `common`, `money`, `datetime`, `validation`, `logging`, `network`, `security`, `featureflags`, `analytics`, `testing` | Resultado y errores, dinero en céntimos, períodos, validaciones, registro sin datos personales, reintentos con backoff, PIN con PBKDF2, banderas por edición, eventos de uso, fakes para pruebas |
+| Core (Android) | `storage`, `designsystem`, `ui` | Datos en el dispositivo, tema y componentes, piezas comunes de pantalla |
+| Funcionalidades | `:feature:<nombre>:domain` (lógica, con pruebas) y `:feature:<nombre>:ui` (pantalla) | Ver tabla siguiente |
+
+| Funcionalidad | Qué hace |
+|---|---|
+| `presupuestos` | Límite por categoría con proyección al fin del período y gasto disponible por día |
+| `tendencias` | Comparación con los mismos días del período anterior, gastos inusuales y dónde más se gasta |
+| `calendario` | Gasto por día del mes con intensidad y detalle del día |
+| `busqueda` | Búsqueda sin tildes con filtros de tipo, categoría, montos y orden |
+| `vencimientos` | Pagos fijos con aviso antes del vencimiento |
+| `seguridad` | Bloqueo con PIN, espera creciente tras intentos fallidos |
+| `importar` | Importación de CSV (el de Exportar o extractos con cargo y abono), con duplicados y errores por fila |
+| `conversor` | Conversión entre PEN, USD y EUR con tipo de cambio propio |
+| `sincronizacion` | Movimientos guardados sin conexión y enviados al volver la red |
+| `ajustes` | Día de inicio del período, moneda, días de aviso y activación de funciones |
+
+Las funciones se activan por edición en `core/featureflags`: `importar` y `conversor` vienen activas solo en `negocios`; en Ajustes se pueden activar o desactivar en el dispositivo.
 
 | Edición (flavor) | `applicationId` | Nombre | Deep links |
 |---|---|---|---|
@@ -45,6 +62,8 @@ Requisitos: JDK 17+ y Android SDK (la plataforma 37.1 se descarga sola si las li
 ./gradlew :app:lintPersonalDebug :app:testPersonalDebugUnitTest :jacocoPersonalReport :app:assemblePersonalDebug
 # las dos ediciones
 ./gradlew jacocoTestReport assembleDebug
+# pruebas de un solo módulo
+./gradlew :feature:importar:domain:test
 # AAB release
 ./gradlew :app:bundlePersonalRelease
 ```
@@ -55,7 +74,8 @@ Estructura de `:app`: `ui/components/` (componentes compartidos, íconos, realti
 
 | Tipo | Ubicación |
 |------|-----------|
-| Unitarias de cálculos | `domain/src/test` |
+| Unitarias de cálculos | `domain/src/test` y `feature/*/domain/src/test` |
+| Unitarias de core | `core/*/src/test` |
 | Unitarias de `Repo` y datos del dispositivo | `data/src/test` |
 | Unitarias de categorías, formato, errores y CSV | `app/src/test` |
 | UI: validaciones de login, registro y recuperación | `app/src/androidTest` |
