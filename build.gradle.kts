@@ -35,3 +35,15 @@ tasks.register("prCheck") {
     description = "Lint, pruebas con cobertura y armado debug, igual que el PR"
     dependsOn(":app:lintDebug", "jacocoUnitTestReport", ":app:assembleDebug")
 }
+
+tasks.register("prCheck") {
+    group = "verification"
+    description = "Lint, pruebas con cobertura y armado de las dos ediciones, igual que el PR"
+    dependsOn(
+        ":app:lintPersonalDebug",
+        ":app:lintNegociosDebug",
+        "jacocoUnitTestReport",
+        ":app:assemblePersonalDebug",
+        ":app:assembleNegociosDebug",
+    )
+}
