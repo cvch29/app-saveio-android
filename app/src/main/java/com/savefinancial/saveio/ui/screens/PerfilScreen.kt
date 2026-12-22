@@ -1,6 +1,7 @@
 package com.savefinancial.saveio.ui.screens
 
 import com.savefinancial.saveio.core.featureflags.Bandera
+import com.savefinancial.saveio.core.featureflags.Plan
 import com.savefinancial.saveio.servicios
 import android.Manifest
 import android.os.Build
@@ -46,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.savefinancial.saveio.BuildConfig
-import com.savefinancial.saveio.Edicion
 import com.savefinancial.saveio.data.Repo
 import com.savefinancial.saveio.data.currentUserEmail
 import com.savefinancial.saveio.ui.LocalApp
@@ -122,7 +122,7 @@ fun PerfilScreen() {
             MenuItem("construct-outline", C.pizarra, "Ajustes", Route.Ajustes),
             MenuItem("shield-checkmark-outline", C.indigo, "Privacidad", Route.Privacidad),
             MenuItem("help-circle-outline", C.celeste, "Ayuda", Route.Ayuda),
-            MenuItem("information-circle-outline", C.textMuted, Edicion.etiqueta(BuildConfig.VERSION_NAME), null),
+            MenuItem("information-circle-outline", C.textMuted, "Versión ${BuildConfig.VERSION_NAME}" + if (context.servicios.plan() == Plan.PREMIUM) " · Premium" else "", null),
         ),
     )
 

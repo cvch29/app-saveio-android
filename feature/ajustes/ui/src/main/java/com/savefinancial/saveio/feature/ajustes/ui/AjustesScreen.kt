@@ -65,11 +65,16 @@ fun AjustesScreen(repo: RepositorioPreferencias, banderas: Banderas, onCambio: (
         Tarjeta {
             Bandera.entries.forEachIndexed { i, b ->
                 if (i > 0) Separador()
+                val disponible = banderas.disponible(b)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(b.descripcion, color = C.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Text(b.descripcion, color = if (disponible) C.text else C.textMuted, fontSize = 14.sp)
+                        if (!disponible) Text("Disponible con Premium", color = C.textSub, fontSize = 12.sp)
+                    }
                     Switch(
                         checked = b in activas,
                         onCheckedChange = { banderas.forzar(b, it); activas = banderas.activas() },
+                        enabled = disponible,
                         colors = SwitchDefaults.colors(checkedTrackColor = C.primary),
                     )
                 }

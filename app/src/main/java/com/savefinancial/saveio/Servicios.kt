@@ -7,8 +7,9 @@ import com.savefinancial.saveio.core.analytics.RastreadorRegistro
 import com.savefinancial.saveio.core.common.AlmacenClaveValor
 import com.savefinancial.saveio.core.common.RelojSistema
 import com.savefinancial.saveio.core.featureflags.Banderas
-import com.savefinancial.saveio.core.featureflags.Edicion as EdicionApp
+import com.savefinancial.saveio.core.featureflags.Plan
 import com.savefinancial.saveio.core.storage.AlmacenPreferencias
+import com.savefinancial.saveio.data.currentUserPlan
 import com.savefinancial.saveio.feature.ajustes.RepositorioPreferencias
 import com.savefinancial.saveio.feature.seguridad.GestorBloqueo
 import com.savefinancial.saveio.feature.sincronizacion.ColaPendientes
@@ -20,7 +21,8 @@ import com.savefinancial.saveio.feature.vencimientos.ui.repositorioVencimientos
 class Servicios(context: Context) {
     val ajustes: AlmacenClaveValor = AlmacenPreferencias(context, "saveio_ajustes")
     val preferencias = RepositorioPreferencias(ajustes)
-    val banderas = Banderas(if (BuildConfig.FLAVOR == "negocios") EdicionApp.NEGOCIOS else EdicionApp.PERSONAL, ajustes)
+    val plan: () -> Plan = { Plan.desde(currentUserPlan()) }
+    val banderas = Banderas(plan, ajustes)
     val bloqueo = GestorBloqueo(AlmacenPreferencias(context, "saveio_seguridad"), RelojSistema)
     val cola: ColaPendientes = colaPendientes(almacenSincronizacion(context))
     val vencimientos: RepositorioVencimientos = repositorioVencimientos(context)

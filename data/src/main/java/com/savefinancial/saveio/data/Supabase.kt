@@ -8,6 +8,8 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.serializer.KotlinXSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 internal val supabaseJson = Json {
     ignoreUnknownKeys = true
@@ -15,7 +17,7 @@ internal val supabaseJson = Json {
     explicitNulls = false
 }
 
-/** Lo fija la app al iniciar, antes del primer uso de [supabase]: cada edición tiene su esquema de deep link. */
+/** Lo fija la app al iniciar, antes del primer uso de [supabase]: esquema de deep link de la app. */
 object SupabaseConfig {
     var esquema: String = "saveio"
 }
@@ -39,3 +41,4 @@ val supabase: SupabaseClient by lazy {
 
 fun currentUserId(): String? = supabase.auth.currentUserOrNull()?.id
 fun currentUserEmail(): String = supabase.auth.currentUserOrNull()?.email.orEmpty()
+fun currentUserPlan(): String? = (supabase.auth.currentUserOrNull()?.appMetadata?.get("plan") as? JsonPrimitive)?.contentOrNull

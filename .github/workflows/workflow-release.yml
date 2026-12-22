@@ -23,7 +23,7 @@ jobs:
       id-token: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-release.yml@main
     with:
-      build-task: ":app:bundlePersonalRelease :app:assemblePersonalRelease"
+      build-task: ":app:bundleRelease :app:assembleRelease"
       kobiton-suite: saveio
       chaos-experiments: '["mobile-experiments/saveio/ce-301-app-background.yaml","mobile-experiments/saveio/ce-302-app-restart.yaml","mobile-experiments/saveio/ce-303-screen-rotation.yaml","mobile-experiments/saveio/ce-304-screen-lock.yaml","mobile-experiments/saveio/ce-305-app-background-prolonged.yaml","mobile-experiments/saveio/ce-306-screen-lock-prolonged.yaml"]'
     secrets: inherit # zizmor: ignore[secrets-inherit] config central en shared-validation (decisión de plataforma)

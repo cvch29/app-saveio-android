@@ -23,22 +23,8 @@ android {
         versionName = secret("versionName") ?: secret("VERSION_NAME") ?: "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    flavorDimensions += "edicion"
-    productFlavors {
-        create("personal") {
-            dimension = "edicion"
-            isDefault = true
-            manifestPlaceholders["authScheme"] = "saveio"
-            buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
-        }
-        create("negocios") {
-            dimension = "edicion"
-            applicationIdSuffix = ".negocios"
-            manifestPlaceholders["authScheme"] = "saveionegocios"
-            buildConfigField("String", "AUTH_SCHEME", "\"saveionegocios\"")
-        }
+        manifestPlaceholders["authScheme"] = "saveio"
+        buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
     }
 
     signingConfigs {

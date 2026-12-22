@@ -23,7 +23,7 @@ El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`
 |---|---|---|
 | App | `:app` | Navegación, menú, sesión y conexión de las funcionalidades |
 | Datos | `:data`, `:domain` | Supabase y cálculos existentes (informes, división, recurrentes) |
-| Core (Kotlin puro) | `common`, `money`, `datetime`, `validation`, `logging`, `network`, `security`, `featureflags`, `analytics`, `testing` | Resultado y errores, dinero en céntimos, períodos, validaciones, registro sin datos personales, reintentos con backoff, PIN con PBKDF2, banderas por edición, eventos de uso, fakes para pruebas |
+| Core (Kotlin puro) | `common`, `money`, `datetime`, `validation`, `logging`, `network`, `security`, `featureflags`, `analytics`, `testing` | Resultado y errores, dinero en céntimos, períodos, validaciones, registro sin datos personales, reintentos con backoff, PIN con PBKDF2, banderas por plan, eventos de uso, fakes para pruebas |
 | Core (Android) | `storage`, `designsystem`, `ui` | Datos en el dispositivo, tema y componentes, piezas comunes de pantalla |
 | Funcionalidades | `:feature:<nombre>:domain` (lógica, con pruebas) y `:feature:<nombre>:ui` (pantalla) | Ver tabla siguiente |
 
@@ -40,16 +40,21 @@ El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`
 | `sincronizacion` | Movimientos guardados sin conexión y enviados al volver la red |
 | `ajustes` | Día de inicio del período, moneda, días de aviso y activación de funciones |
 
-Las funciones se activan por edición en `core/featureflags`: `importar` y `conversor` vienen activas solo en `negocios`; en Ajustes se pueden activar o desactivar en el dispositivo.
+Una sola app (`com.savefinancial.saveio`, sin flavors) con funciones premium. Las funciones se activan en `core/featureflags`:
 
-| Edición (flavor) | `applicationId` | Nombre | Deep links |
-|---|---|---|---|
-| `personal` (por defecto) | `com.savefinancial.saveio` | SaveIO | `saveio://` |
-| `negocios` | `com.savefinancial.saveio.negocios` | SaveIO Negocios | `saveionegocios://` |
+- **Gratis:** todas menos `importar` y `conversor`.
+- **Premium:** todas. En Ajustes, las funciones premium aparecen como *Disponible con Premium* y no se pueden activar sin el plan.
+- En Ajustes cada usuario puede desactivar en su dispositivo las funciones que tiene disponibles.
 
-Lo propio de cada edición está en `app/src/personal` y `app/src/negocios`; sus pruebas, en `app/src/testPersonal` y `app/src/testNegocios`.
+El plan sale de `plan` en el `app_metadata` del usuario de Supabase (`premium`; cualquier otro valor o ninguno = gratis). El usuario no puede modificar `app_metadata`: solo la cambian el panel o la service role.
 
-En CI, el PR (y su ejecución nocturna o manual) pasa lint, pruebas, cobertura y build debug de las dos ediciones; Sonar analiza con la variante `personalDebug` y recibe la cobertura de ambas. Dev, release y prod compilan y distribuyen solo `personal`: cada versión certificada corresponde a una edición. `negocios` se valida en cada PR, pero no se distribuye desde CI.
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"plan": "premium"}' where email = '<correo>';
+```
+
+La app lo lee de la sesión: el cambio se ve al refrescarse la sesión (como máximo, lo que dura el token) o al volver a iniciar sesión.
+
+En CI, el PR (y su ejecución nocturna o manual) pasa lint, pruebas, cobertura y build debug; Sonar analiza la variante `debug`. Dev, release y prod compilan y distribuyen la misma app.
 
 Los tasks permitidos están en `platform-actions/shared/build-task/allowlist.yml`.
 
@@ -58,16 +63,14 @@ Los tasks permitidos están en `platform-actions/shared/build-task/allowlist.yml
 Requisitos: JDK 17+ y Android SDK (la plataforma 37.1 se descarga sola si las licencias están aceptadas).
 
 ```bash
-# todas las pruebas unitarias y la cobertura (todos los módulos y las dos ediciones)
+# todas las pruebas unitarias y la cobertura de todos los módulos
 ./gradlew jacocoUnitTestReport
 # lo mismo que corre el PR
 ./gradlew prCheck
-# una sola edición
-./gradlew jacocoPersonalReport
 # pruebas de un solo módulo
 ./gradlew :feature:importar:domain:test
 # AAB release
-./gradlew :app:bundlePersonalRelease
+./gradlew :app:bundleRelease
 ```
 
 Estructura de `:app`: `ui/components/` (componentes compartidos, íconos, realtime), `ui/screens/` (una pantalla por archivo), `ui/AppViewModel.kt` (sesión, carteras y navegación).
@@ -86,7 +89,7 @@ Estructura de `:app`: `ui/components/` (componentes compartidos, íconos, realti
 Las pruebas de recorrido usan una cuenta de prueba que se pasa al ejecutar; sin credenciales se omiten.
 
 ```bash
-./gradlew :app:connectedPersonalDebugAndroidTest \
+./gradlew :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.qaEmail=<correo> \
   -Pandroid.testInstrumentationRunnerArguments.qaPassword=<contraseña>
 ```
@@ -108,12 +111,12 @@ El backend es Supabase (esquema y migraciones en el repo `saveio`). La URL y la 
 
 ## Deep links / OAuth
 
-La edición `personal` registra el esquema `saveio://` y `negocios`, `saveionegocios://`:
+La app registra el esquema `saveio://`:
 
 - `saveio://login`: retorno del login con Google.
 - `saveio://reset-confirm`: enlace de recuperación de contraseña.
 
-Las URLs de cada edición que se use deben estar en **Supabase → Authentication → URL Configuration → Redirect URLs**.
+Estas URLs deben estar en **Supabase → Authentication → URL Configuration → Redirect URLs**.
 
 ## Versionado
 
