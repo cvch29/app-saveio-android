@@ -23,8 +23,20 @@ listOf("Personal", "Negocios").forEach { edicion ->
     }
 }
 
-tasks.register("jacocoTestReport") {
+tasks.register("jacocoUnitTestReport") {
     group = "verification"
-    description = "Cobertura JaCoCo de todos los módulos y ediciones"
+    description = "Pruebas unitarias y cobertura JaCoCo de todos los módulos y ediciones"
     dependsOn("jacocoPersonalReport", "jacocoNegociosReport")
+}
+
+tasks.register("prCheck") {
+    group = "verification"
+    description = "Lint, pruebas con cobertura y armado de las dos ediciones, igual que el PR"
+    dependsOn(
+        ":app:lintPersonalDebug",
+        ":app:lintNegociosDebug",
+        "jacocoUnitTestReport",
+        ":app:assemblePersonalDebug",
+        ":app:assembleNegociosDebug",
+    )
 }

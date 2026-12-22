@@ -49,7 +49,7 @@ Las funciones se activan por edición en `core/featureflags`: `importar` y `conv
 
 Lo propio de cada edición está en `app/src/personal` y `app/src/negocios`; sus pruebas, en `app/src/testPersonal` y `app/src/testNegocios`.
 
-En CI, los PR y los push usan `personal`. Para `negocios`, ejecuta `pr` o `dev` a mano y elige la edición. Release y prod publican solo `personal`: cada versión certificada corresponde a una edición. Para distribuir `negocios` desde `dev` hace falta su app en Firebase, con el ID en la variable `FIREBASE_APP_ID_ANDROID_NEGOCIOS`.
+En CI, el PR (y su ejecución nocturna o manual) pasa lint, pruebas, cobertura y build debug de las dos ediciones; Sonar analiza con la variante `personalDebug` y recibe la cobertura de ambas. Dev, release y prod compilan y distribuyen solo `personal`: cada versión certificada corresponde a una edición. `negocios` se valida en cada PR, pero no se distribuye desde CI.
 
 Los tasks permitidos están en `platform-actions/shared/build-task/allowlist.yml`.
 
@@ -58,10 +58,12 @@ Los tasks permitidos están en `platform-actions/shared/build-task/allowlist.yml
 Requisitos: JDK 17+ y Android SDK (la plataforma 37.1 se descarga sola si las licencias están aceptadas).
 
 ```bash
+# todas las pruebas unitarias y la cobertura (todos los módulos y las dos ediciones)
+./gradlew jacocoUnitTestReport
 # lo mismo que corre el PR
-./gradlew :app:lintPersonalDebug :app:testPersonalDebugUnitTest :jacocoPersonalReport :app:assemblePersonalDebug
-# las dos ediciones
-./gradlew jacocoTestReport assembleDebug
+./gradlew prCheck
+# una sola edición
+./gradlew jacocoPersonalReport
 # pruebas de un solo módulo
 ./gradlew :feature:importar:domain:test
 # AAB release
