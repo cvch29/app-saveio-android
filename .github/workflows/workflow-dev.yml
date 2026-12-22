@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      edicion:
+        description: "Edición (flavor) a compilar"
+        type: choice
+        options: [personal, negocios]
+        default: personal
 
 permissions:
   contents: read
