@@ -8,7 +8,7 @@ SaveIO para **Android nativo**: finanzas personales con carteras compartidas (ga
 |---|---|---|---|
 | `workflow-pr.yml` | PR a `main` o `release/*`, nocturno y manual | Gobierno, secretos, lint CI y, si cambió la app, Android Lint, pruebas unitarias + JaCoCo, Sonar, CodeQL, SCA y mobsfscan | `workflow-mobile-android-pr` |
 | `workflow-dev.yml` | push a `main`; fixes con label `cherry-pick` se llevan a `release/*` | AAB/APK firmados (`X.Y.Z-dev.N`) → Firebase App Distribution | `workflow-mobile-android-dev` |
-| `workflow-release.yml` | push a `release/X.Y.Z` | rc → Firebase QA → E2E en Kobiton (suite `saveio`) → gates | `workflow-mobile-android-release` |
+| `workflow-qa.yml` | push a `release/X.Y.Z` | rc → Firebase QA → E2E en Kobiton (suite `saveio`) → gates | `workflow-mobile-android-qa` |
 | `workflow-prod.yml` | manual con `release-tag: vX.Y.Z` (o desde el tag) | Versión certificada por QA → Google Play (`production`, rollout por fases) | `workflow-mobile-android-prod` |
 | `workflow-rollback.yml` | manual | `halt` del rollout en Google Play | `workflow-mobile-android-rollback` |
 

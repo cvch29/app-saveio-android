@@ -1,4 +1,4 @@
-name: release
+name: qa
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.repository }}-${{ github.ref_name }}
+  group: qa-${{ github.repository }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
       security-events: write
       actions: read
       id-token: write
-    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-release.yml@main
+    uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-qa.yml@main
     with:
       build-task: ":app:bundleRelease :app:assembleRelease"
       kobiton-suite: saveio
