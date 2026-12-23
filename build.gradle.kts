@@ -4,6 +4,7 @@ buildscript {
             classpath("org.bouncycastle:bcprov-jdk18on:1.87")
             classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
             classpath("org.bouncycastle:bcutil-jdk18on:1.87")
+            classpath("com.google.guava:guava:33.7.2-jre")
         }
     }
 }
@@ -16,13 +17,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
 }
 
-val bouncyCastle = listOf("bcprov", "bcpkix", "bcutil").map { "org.bouncycastle:$it-jdk18on:1.87" }
+val versionesSeguras = listOf("bcprov", "bcpkix", "bcutil").map { "org.bouncycastle:$it-jdk18on:1.87" } + "com.google.guava:guava:33.7.2-jre"
 
 allprojects {
     val project = this
     configurations.matching { it.name == "androidLintTool" }.configureEach {
         val cfg = name
-        bouncyCastle.forEach { project.dependencies.constraints.add(cfg, it) }
+        versionesSeguras.forEach { project.dependencies.constraints.add(cfg, it) }
     }
 }
 

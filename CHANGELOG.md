@@ -28,6 +28,7 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 ### Security
 
 - Bouncy Castle 1.87 también en la herramienta de Android Lint (`androidLintTool`), que traía 1.80.2 (GHSA-9pwp-9qqc-pr26, GHSA-qp49-qgx5-5m26).
+- Guava 33.7.2-jre en el classpath de plugins, `build-logic` y Android Lint, que traían 33.4.0-jre (GHSA-xxph-c9ww-hj94).
 - `allowBackup="false"`: los datos guardados en el dispositivo (presupuestos, recurrentes, preferencias) ya no entran en las copias de seguridad de Android; `dataExtractionRules` los excluye también de la transferencia entre dispositivos.
 
 ### Fixed
