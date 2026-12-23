@@ -7,6 +7,11 @@ pluginManagement {
     }
 }
 dependencyResolutionManagement {
+    versionCatalogs {
+        create("terceros") {
+            from(files("gradle/terceros.versions.toml"))
+        }
+    }
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
@@ -52,4 +57,5 @@ include(
     ":feature:sincronizacion:ui",
     ":feature:ajustes:domain",
     ":feature:ajustes:ui",
+    ":carga-dependencias",
 )
