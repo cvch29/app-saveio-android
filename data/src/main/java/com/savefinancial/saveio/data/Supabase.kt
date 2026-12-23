@@ -9,11 +9,13 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.serializer.KotlinXSerializer
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 
@@ -32,14 +34,16 @@ object SupabaseConfig {
 internal fun interceptor(hook: (String, String) -> Pair<Int, String>?) = Interceptor { chain ->
     val request = chain.request()
     val (status, body) = hook(request.method, request.url.encodedPath) ?: return@Interceptor chain.proceed(request)
-    Response.Builder()
-        .request(request)
-        .protocol(Protocol.HTTP_1_1)
-        .code(status)
-        .message("Chaos SDK")
-        .body(body.toResponseBody("application/json".toMediaType()))
-        .build()
+    respuestaSimulada(request, status, body)
 }
+
+internal fun respuestaSimulada(request: Request, status: Int, body: String): Response = Response.Builder()
+    .request(request)
+    .protocol(Protocol.HTTP_1_1)
+    .code(status)
+    .message("Chaos SDK")
+    .body(body.toResponseBody("application/json".toMediaType()))
+    .build()
 
 /** Cliente único de Supabase (equivalente a lib/supabase.ts). */
 val supabase: SupabaseClient by lazy {
@@ -61,4 +65,6 @@ val supabase: SupabaseClient by lazy {
 
 fun currentUserId(): String? = supabase.auth.currentUserOrNull()?.id
 fun currentUserEmail(): String = supabase.auth.currentUserOrNull()?.email.orEmpty()
-fun currentUserPlan(): String? = (supabase.auth.currentUserOrNull()?.appMetadata?.get("plan") as? JsonPrimitive)?.contentOrNull
+fun currentUserPlan(): String? = planDe(supabase.auth.currentUserOrNull()?.appMetadata)
+
+internal fun planDe(appMetadata: JsonObject?): String? = (appMetadata?.get("plan") as? JsonPrimitive)?.contentOrNull

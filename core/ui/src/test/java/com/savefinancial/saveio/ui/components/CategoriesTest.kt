@@ -1,13 +1,6 @@
-package com.savefinancial.saveio
+package com.savefinancial.saveio.ui.components
 
 import com.savefinancial.saveio.data.Categoria
-import com.savefinancial.saveio.ui.components.CAT_GASTO
-import com.savefinancial.saveio.ui.components.catStyle
-import com.savefinancial.saveio.ui.components.categorySuffix
-import com.savefinancial.saveio.ui.components.customCategorias
-import com.savefinancial.saveio.ui.components.detectGastoCat
-import com.savefinancial.saveio.ui.components.gastoFilters
-import com.savefinancial.saveio.ui.components.ingresoCat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -23,6 +23,8 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 - Versión y firma de release las inyecta el pipeline (`-PversionName`, `-PversionCode`, `android.injected.signing.*`); se quitó el keystore de debug del repo y el respaldo de firma con él.
 - Cobertura JaCoCo (`jacocoTestReport`) y reporte de Android Lint en `build/reports/lint-results-debug.xml` para Sonar.
 - Pruebas unitarias de `Repo` (cliente Supabase con servidor simulado) y de los datos guardados en el dispositivo. `Repo` recibe el cliente por constructor (`Consultas`) para poder probarlo; su uso no cambia.
+- Login, Perfil y Ajustes divididos en composables pequeños (complejidad cognitiva bajo 15, Sonar kotlin:S3776); su lógica queda en funciones puras con pruebas (`LoginLogica`, `PerfilMenu`, `Preferencias.moverDiaCorte`). El perfil muestra "Plan Premium" cuando corresponde.
+- Pruebas del interceptor de chaos y del plan en `:data`; las pruebas de categorías y errores pasan a `:core:ui`, donde está ese código.
 - `testTagsAsResourceId` en la raíz e identificadores `auth-title` y `auth-switch` en la pantalla de acceso, para la suite E2E `saveio` y los experimentos de chaos CE-301 a CE-306 (release).
 
 ### Security

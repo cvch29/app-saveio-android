@@ -1,7 +1,6 @@
 package com.savefinancial.saveio.ui.screens
 
 import androidx.compose.ui.platform.testTag
-import com.savefinancial.saveio.core.common.ErrorApp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -118,24 +117,23 @@ fun LoginScreen() {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
 
     fun login() {
-        if (email.isBlank() || password.isEmpty()) { alerts.show("Completa todos los campos"); return }
+        if (faltanCampos(email, password)) { alerts.show("Completa todos los campos"); return }
         focus.clearFocus()
         loading = true
         scope.launch {
-            try {
+            conAviso({ val aviso = avisoDeLogin(it); alerts.show(aviso.titulo, aviso.mensaje, tag = aviso.tag) }) {
                 SessionPrefs.setKeep(ctx, keep)
                 supabase.auth.signInWith(Email) { this.email = email.trim(); this.password = password }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                val sinConexion = ErrorApp.desde(e) is ErrorApp.SinConexion
-                alerts.show(if (sinConexion) "Sin conexión" else "Error", errorMessage(e), tag = if (sinConexion) "error-conexion" else "alert-message")
-            } finally { loading = false }
+            }
+            loading = false
         }
     }
 
     fun google() = scope.launch {
-        try { SessionPrefs.setKeep(ctx, keep); supabase.auth.signInWith(Google) } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e; alerts.show("Error con Google", errorMessage(e)) }
+        conAviso({ alerts.show("Error con Google", errorMessage(it)) }) {
+            SessionPrefs.setKeep(ctx, keep)
+            supabase.auth.signInWith(Google)
+        }
     }
 
     AuthScaffold("Bienvenido de nuevo", loading = loading) {
@@ -146,25 +144,35 @@ fun LoginScreen() {
             keyboardType = KeyboardType.Password, password = !showPass,
             trailing = { EyeToggle(showPass) { showPass = !showPass } }, onDone = ::login,
         )
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            BrandCheck(keep, "Mantener sesión iniciada", { keep = !keep })
-            Spacer(Modifier.weight(1f))
-            Text(
-                "¿Olvidaste tu contraseña?", color = C.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.tap { app.navigateAuth(AuthRoute.ResetPassword) },
-            )
-        }
+        MantenerYOlvido(keep, { keep = !keep }) { app.navigateAuth(AuthRoute.ResetPassword) }
         BrandButton("Iniciar sesión", ::login, enabled = !loading, modifier = Modifier.testTag("login-submit"))
         OrDivider("O continúa con", Modifier.padding(vertical = 18.dp))
-        Row(
-            Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(C.surface2).clickable { google() },
-            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(GoogleIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(10.dp))
-            Text("Continuar con Google", color = C.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-        }
+        BotonGoogle { google() }
         FooterLink("¿No tienes cuenta? ", "Regístrate gratis") { app.navigateAuth(AuthRoute.Register) }
+    }
+}
+
+@Composable
+private fun MantenerYOlvido(keep: Boolean, onKeep: () -> Unit, onOlvido: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        BrandCheck(keep, "Mantener sesión iniciada", onKeep)
+        Spacer(Modifier.weight(1f))
+        Text(
+            "¿Olvidaste tu contraseña?", color = C.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.tap(onClick = onOlvido),
+        )
+    }
+}
+
+@Composable
+private fun BotonGoogle(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(C.surface2).clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(GoogleIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text("Continuar con Google", color = C.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 

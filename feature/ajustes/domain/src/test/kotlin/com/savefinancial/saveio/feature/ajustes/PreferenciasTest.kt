@@ -26,4 +26,16 @@ class PreferenciasTest {
         val almacen = AlmacenEnMemoria(mapOf("ajustes.dia_corte" to 40L, "ajustes.moneda" to "XYZ", "ajustes.dias_aviso" to 9L, "ajustes.minutos_bloqueo" to 3L))
         assertEquals(Preferencias(), RepositorioPreferencias(almacen).leer())
     }
+
+    @Test fun `mueve el dia de corte dentro del rango`() {
+        assertEquals(6, Preferencias(diaCorte = 5).moverDiaCorte(1).diaCorte)
+        assertEquals(4, Preferencias(diaCorte = 5).moverDiaCorte(-1).diaCorte)
+        assertEquals(Preferencias.DIA_CORTE_MIN, Preferencias(diaCorte = 1).moverDiaCorte(-1).diaCorte)
+        assertEquals(Preferencias.DIA_CORTE_MAX, Preferencias(diaCorte = 28).moverDiaCorte(1).diaCorte)
+    }
+
+    @Test fun `etiqueta de dias de aviso`() {
+        assertEquals("1 día", Preferencias.etiquetaDias(1))
+        assertEquals("5 días", Preferencias.etiquetaDias(5))
+    }
 }
