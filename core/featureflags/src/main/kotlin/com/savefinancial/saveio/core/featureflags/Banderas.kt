@@ -2,25 +2,32 @@ package com.savefinancial.saveio.core.featureflags
 
 import com.savefinancial.saveio.core.common.AlmacenClaveValor
 
-enum class Edicion { PERSONAL, NEGOCIOS }
+enum class Plan {
+    GRATIS,
+    PREMIUM;
 
-enum class Bandera(val clave: String, val descripcion: String, private val porDefecto: Set<Edicion>) {
-    PRESUPUESTOS("presupuestos", "Seguimiento de límites por categoría", Edicion.entries.toSet()),
-    TENDENCIAS("tendencias", "Comparativas y gastos inusuales", Edicion.entries.toSet()),
-    CALENDARIO("calendario", "Calendario de gastos", Edicion.entries.toSet()),
-    BUSQUEDA("busqueda", "Búsqueda avanzada de movimientos", Edicion.entries.toSet()),
-    VENCIMIENTOS("vencimientos", "Pagos por vencer", Edicion.entries.toSet()),
-    BLOQUEO_PIN("bloqueo_pin", "Bloqueo con PIN", Edicion.entries.toSet()),
-    IMPORTAR_CSV("importar_csv", "Importar movimientos desde CSV", setOf(Edicion.NEGOCIOS)),
-    CONVERSOR("conversor", "Conversor de monedas", setOf(Edicion.NEGOCIOS)),
-    MOVIMIENTOS_SIN_CONEXION("sin_conexion", "Guardar movimientos sin conexión", Edicion.entries.toSet());
-
-    fun activaPorDefecto(edicion: Edicion) = edicion in porDefecto
+    companion object {
+        fun desde(valor: String?): Plan = if (valor.equals("premium", ignoreCase = true)) PREMIUM else GRATIS
+    }
 }
 
-class Banderas(private val edicion: Edicion, private val ajustes: AlmacenClaveValor) {
+enum class Bandera(val clave: String, val descripcion: String, val premium: Boolean = false) {
+    PRESUPUESTOS("presupuestos", "Seguimiento de límites por categoría"),
+    TENDENCIAS("tendencias", "Comparativas y gastos inusuales"),
+    CALENDARIO("calendario", "Calendario de gastos"),
+    BUSQUEDA("busqueda", "Búsqueda avanzada de movimientos"),
+    VENCIMIENTOS("vencimientos", "Pagos por vencer"),
+    BLOQUEO_PIN("bloqueo_pin", "Bloqueo con PIN"),
+    IMPORTAR_CSV("importar_csv", "Importar movimientos desde CSV", premium = true),
+    CONVERSOR("conversor", "Conversor de monedas", premium = true),
+    MOVIMIENTOS_SIN_CONEXION("sin_conexion", "Guardar movimientos sin conexión"),
+}
+
+class Banderas(private val plan: () -> Plan, private val ajustes: AlmacenClaveValor) {
+    fun disponible(bandera: Bandera): Boolean = !bandera.premium || plan() == Plan.PREMIUM
+
     fun activa(bandera: Bandera): Boolean =
-        ajustes.texto(CLAVE + bandera.clave)?.toBooleanStrictOrNull() ?: bandera.activaPorDefecto(edicion)
+        disponible(bandera) && (ajustes.texto(CLAVE + bandera.clave)?.toBooleanStrictOrNull() ?: true)
 
     fun forzar(bandera: Bandera, activa: Boolean?) {
         if (activa == null) ajustes.borrar(CLAVE + bandera.clave) else ajustes.guardarTexto(CLAVE + bandera.clave, activa.toString())

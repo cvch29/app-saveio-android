@@ -8,6 +8,9 @@ fun secret(name: String): String? =
     (project.findProperty(name) as String?) ?: System.getenv(name)
 
 val releaseKeystore = secret("KEYSTORE_PATH")?.let { file(it) }?.takeIf { it.exists() }
+val chaosSdkKey = providers.environmentVariable("CHAOS_SDK_KEY").getOrElse("")
+val chaosSdk = rootDir.resolve(providers.environmentVariable("CHAOS_SDK_PATH").getOrElse("../mobile-chaos-sdk/android")).resolve("chaos-sdk")
+val chaosSdkAvailable = chaosSdk.resolve("src/main/kotlin").isDirectory
 
 android {
     namespace = "com.savefinancial.saveio"
@@ -23,22 +26,8 @@ android {
         versionName = secret("versionName") ?: secret("VERSION_NAME") ?: "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    flavorDimensions += "edicion"
-    productFlavors {
-        create("personal") {
-            dimension = "edicion"
-            isDefault = true
-            manifestPlaceholders["authScheme"] = "saveio"
-            buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
-        }
-        create("negocios") {
-            dimension = "edicion"
-            applicationIdSuffix = ".negocios"
-            manifestPlaceholders["authScheme"] = "saveionegocios"
-            buildConfigField("String", "AUTH_SCHEME", "\"saveionegocios\"")
-        }
+        manifestPlaceholders["authScheme"] = "saveio"
+        buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
     }
 
     signingConfigs {
@@ -62,6 +51,19 @@ android {
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        create("chaos") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "CHAOS_TESTING_BUILD", "true")
+            buildConfigField("String", "CHAOS_SDK_KEY", "\"$chaosSdkKey\"")
+            if (chaosSdkAvailable) proguardFile(chaosSdk.resolve("consumer-rules.pro"))
+        }
+    }
+
+    sourceSets {
+        getByName("debug").kotlin.directories.add("src/standard/java")
+        getByName("release").kotlin.directories.add("src/standard/java")
+        if (chaosSdkAvailable) getByName("chaos").kotlin.directories.add(chaosSdk.resolve("src/main/kotlin").path)
     }
 
     compileOptions {
@@ -142,4 +144,13 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+tasks.matching { it.name == "preChaosBuild" }.configureEach {
+    val sdk = chaosSdkAvailable
+    val key = chaosSdkKey
+    doFirst {
+        check(sdk) { "Build chaos sin mobile-chaos-sdk: define CHAOS_SDK_PATH o clona el SDK junto al repo" }
+        check(Regex("^([0-9a-fA-F]{2}){32,}$").matches(key)) { "Build chaos sin CHAOS_SDK_KEY (hex, al menos 32 bytes)" }
+    }
 }

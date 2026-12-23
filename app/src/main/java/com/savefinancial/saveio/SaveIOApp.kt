@@ -2,6 +2,7 @@ package com.savefinancial.saveio
 
 import android.app.Application
 import android.util.Log
+import com.savefinancial.saveio.chaos.ChaosHooks
 import com.savefinancial.saveio.core.logging.Nivel
 import com.savefinancial.saveio.core.logging.Registro
 import com.savefinancial.saveio.data.SessionPrefs
@@ -25,6 +26,7 @@ class SaveIOApp : Application() {
         }
         servicios = Servicios(this)
         SupabaseConfig.esquema = BuildConfig.AUTH_SCHEME
+        SupabaseConfig.antesDeSolicitud = ChaosHooks.antesDeSolicitud
         // Si el usuario no quiso mantener la sesión, se cierra al volver a abrir la app
         if (!SessionPrefs.keep(this)) MainScope().launch {
             runCatching {

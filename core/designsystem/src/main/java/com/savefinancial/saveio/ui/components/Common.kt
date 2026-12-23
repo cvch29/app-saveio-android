@@ -30,6 +30,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -70,14 +72,14 @@ import com.savefinancial.saveio.ui.theme.C
 // ── Alertas (equivalente a Alert.alert) ─────────────────────────────────────
 enum class AlertStyle { Default, Cancel, Destructive }
 data class AlertAction(val text: String, val style: AlertStyle = AlertStyle.Default, val onClick: () -> Unit = {})
-data class AlertSpec(val title: String, val message: String, val actions: List<AlertAction>)
+data class AlertSpec(val title: String, val message: String, val actions: List<AlertAction>, val tag: String = "alert-message")
 
 class AlertController {
     var current by mutableStateOf<AlertSpec?>(null)
         private set
 
-    fun show(title: String, message: String = "", actions: List<AlertAction> = listOf(AlertAction("OK"))) {
-        current = AlertSpec(title, message, actions)
+    fun show(title: String, message: String = "", actions: List<AlertAction> = listOf(AlertAction("OK")), tag: String = "alert-message") {
+        current = AlertSpec(title, message, actions, tag)
     }
 
     fun confirm(title: String, message: String, confirmText: String, onConfirm: () -> Unit) = show(
@@ -99,7 +101,9 @@ fun AlertHost(controller: AlertController) {
         onDismissRequest = { controller.dismiss(); cancel?.onClick?.invoke() },
         containerColor = C.surface,
         title = { Text(spec.title, color = C.text, fontWeight = FontWeight.Bold, fontSize = 18.sp) },
-        text = if (spec.message.isNotBlank()) ({ Text(spec.message, color = C.textMid, fontSize = 14.sp) }) else null,
+        text = if (spec.message.isNotBlank()) ({
+            Text(spec.message, color = C.textMid, fontSize = 14.sp, modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag(spec.tag))
+        }) else null,
         confirmButton = {
             Row {
                 others.forEach { a ->

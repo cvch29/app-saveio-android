@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.savefinancial.saveio.ui.AppViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.savefinancial.saveio.chaos.ChaosHooks
 import com.savefinancial.saveio.data.supabase
 import com.savefinancial.saveio.ui.SaveIORoot
 import com.savefinancial.saveio.ui.theme.SaveIOTheme
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        ChaosHooks.install(this)
         enableEdgeToEdge()
         handleAuthDeeplink(intent)
         setContent {
