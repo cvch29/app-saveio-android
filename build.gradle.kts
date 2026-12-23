@@ -16,6 +16,16 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
 }
 
+val bouncyCastle = listOf("bcprov", "bcpkix", "bcutil").map { "org.bouncycastle:$it-jdk18on:1.87" }
+
+allprojects {
+    val project = this
+    configurations.matching { it.name == "androidLintTool" }.configureEach {
+        val cfg = name
+        bouncyCastle.forEach { project.dependencies.constraints.add(cfg, it) }
+    }
+}
+
 fun Project.tareasDeCobertura(): List<String> = subprojects.filter { it.buildFile.exists() && it.file("src/test").isDirectory }.mapNotNull { p ->
     when {
         p.plugins.hasPlugin("com.android.application") || p.plugins.hasPlugin("com.android.library") -> "${p.path}:createDebugUnitTestCoverageReport"

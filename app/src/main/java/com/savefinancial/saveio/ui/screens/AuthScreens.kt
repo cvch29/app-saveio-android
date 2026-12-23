@@ -1,6 +1,7 @@
 package com.savefinancial.saveio.ui.screens
 
 import androidx.compose.ui.platform.testTag
+import com.savefinancial.saveio.core.common.ErrorApp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -126,7 +127,8 @@ fun LoginScreen() {
                 supabase.auth.signInWith(Email) { this.email = email.trim(); this.password = password }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                alerts.show("Error", errorMessage(e))
+                val sinConexion = ErrorApp.desde(e) is ErrorApp.SinConexion
+                alerts.show(if (sinConexion) "Sin conexión" else "Error", errorMessage(e), tag = if (sinConexion) "error-conexion" else "alert-message")
             } finally { loading = false }
         }
     }
@@ -152,7 +154,7 @@ fun LoginScreen() {
                 modifier = Modifier.tap { app.navigateAuth(AuthRoute.ResetPassword) },
             )
         }
-        BrandButton("Iniciar sesión", ::login, enabled = !loading)
+        BrandButton("Iniciar sesión", ::login, enabled = !loading, modifier = Modifier.testTag("login-submit"))
         OrDivider("O continúa con", Modifier.padding(vertical = 18.dp))
         Row(
             Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(C.surface2).clickable { google() },

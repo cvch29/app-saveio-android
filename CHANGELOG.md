@@ -13,6 +13,9 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 - Movimientos guardados sin conexión, que se envían solos al volver la red.
 - Ajustes: día de inicio del período, moneda, días de aviso y activación de funciones por dispositivo (las premium, solo con el plan).
 
+- Build type `chaos` con `mobile-chaos-sdk` para experimentos whitebox en Kobiton (`chaos-sdk: "true"` en el release); no llega al build de tienda.
+- Experimento whitebox CE-311 (red caída en el login): identificadores `login-submit`, `alert-message` y `error-conexion`; el aviso de error de conexión se titula "Sin conexión".
+
 ### Changed
 
 - Código separado en 36 módulos (`:app`, `:data`, `:domain`, 13 de `core` y 20 de funcionalidades) con plugins de convención en `build-logic`; `jacocoUnitTestReport` reúne la cobertura de todos.
@@ -24,6 +27,7 @@ El pipeline toma la versión del **primer encabezado versionado** de este archiv
 
 ### Security
 
+- Bouncy Castle 1.87 también en la herramienta de Android Lint (`androidLintTool`), que traía 1.80.2 (GHSA-9pwp-9qqc-pr26, GHSA-qp49-qgx5-5m26).
 - `allowBackup="false"`: los datos guardados en el dispositivo (presupuestos, recurrentes, preferencias) ya no entran en las copias de seguridad de Android; `dataExtractionRules` los excluye también de la transferencia entre dispositivos.
 
 ### Fixed

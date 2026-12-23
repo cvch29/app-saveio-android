@@ -11,7 +11,6 @@ SaveIO para **Android nativo**: finanzas personales con carteras compartidas (ga
 | `workflow-release.yml` | push a `release/X.Y.Z` | rc → Firebase QA → E2E en Kobiton (suite `saveio`) → gates | `workflow-mobile-android-release` |
 | `workflow-prod.yml` | manual con `release-tag: vX.Y.Z` (o desde el tag) | Versión certificada por QA → Google Play (`production`, rollout por fases) | `workflow-mobile-android-prod` |
 | `workflow-rollback.yml` | manual | `halt` del rollout en Google Play | `workflow-mobile-android-rollback` |
-| `workflow-rollout-advance.yml` | lunes a viernes y manual | Avanza el rollout por fases | `mobile-android-rollout-advance` |
 
 El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`android.injected.signing.*`). Sin ellas, `assembleRelease` genera un APK sin firmar; para firmar localmente define `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS` y `KEY_PASSWORD`.
 
@@ -100,7 +99,13 @@ Las pruebas de recorrido usan una cuenta de prueba que se pasa al ejecutar; sin 
   - Smoke de acceso sin cuenta.
   - Pruebas de sesión si el repo o la organización tienen los secretos `E2E_QA_EMAIL` y `E2E_QA_PASSWORD` (cuenta de prueba exclusiva, no personal).
 - **Chaos (release):** experimentos blackbox CE-301 a CE-306 de `platform-chaos-engineering/mobile-experiments/saveio` sobre la pantalla de acceso. No bloquean el release.
-- **Identificadores que usan las suites:** `loginEmail`, `loginPassword`, `auth-title` y `auth-switch`, más los textos de los botones.
+- **Build chaos (release, `chaos-sdk: "true"`):** build type `chaos` (copia de `release`) con `mobile-chaos-sdk`, para experimentos whitebox. Se sube solo a Kobiton (`chaos-android`); el AAB y el APK de tienda no lo contienen (lo verifica *Chaos SDK guard*). Si falla, el release sigue.
+  - El código del SDK se compila dentro del build type `chaos` desde `CHAOS_SDK_PATH` (por defecto `../mobile-chaos-sdk/android`), no como build compuesto: así no depende de la versión de AGP del SDK.
+  - `ChaosHooks` existe en `src/standard` (vacío, debug y release) y en `src/chaos` (instala el SDK con `appId = saveio` y engancha las llamadas a Supabase con un interceptor de OkHttp).
+  - Requiere el secreto `CHAOS_SDK_KEY` (hex, al menos 32 bytes; `openssl rand -hex 32`) en el repo o la organización.
+  - En local: `CHAOS_SDK_KEY=<llave> ./gradlew :app:assembleChaos` con `mobile-chaos-sdk` clonado junto al repo.
+- **Chaos whitebox (release, Android):** CE-311, red caída en el login con el build `chaos`. Usa `login-submit`, `alert-message` y `error-conexion` (este último solo en errores de conexión).
+- **Identificadores que usan las suites:** `loginEmail`, `loginPassword`, `login-submit`, `auth-title`, `auth-switch`, `alert-message` y `error-conexion`, más los textos de los botones.
   En Android son `testTag`, expuestos a Appium como resource-id con `testTagsAsResourceId` en la raíz (`MainActivity`).
 
 ## Configuración
