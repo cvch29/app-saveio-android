@@ -26,6 +26,7 @@ jobs:
       security-events: write
       actions: read
       id-token: write
+      attestations: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-prod.yml@main
     with:
       release-tag: ${{ inputs.release-tag }}

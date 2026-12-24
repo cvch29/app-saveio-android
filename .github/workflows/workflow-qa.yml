@@ -21,6 +21,7 @@ jobs:
       security-events: write
       actions: read
       id-token: write
+      attestations: write
     uses: cvch29/platform-workflows/.github/workflows/workflow-mobile-android-qa.yml@main
     with:
       build-task: ":app:bundleRelease :app:assembleRelease"
