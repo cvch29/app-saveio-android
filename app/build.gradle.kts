@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,7 +9,23 @@ plugins {
 fun secret(name: String): String? =
     (project.findProperty(name) as String?) ?: System.getenv(name)
 
-val releaseKeystore = secret("KEYSTORE_PATH")?.let { file(it) }?.takeIf { it.exists() }
+val envProperties = Properties().apply {
+    rootProject.file("env.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun env(key: String): String? =
+    envProperties.getProperty(key)?.let { secret(it) }?.takeIf { it.isNotEmpty() }
+        ?: envProperties.getProperty("$key.default")?.removeSurrounding("\"")
+
+fun buildConfigName(key: String): String =
+    key.replace(Regex("([a-z])([A-Z])"), "$1_$2").replace('.', '_').uppercase()
+
+fun buildConfigString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "").replace("\n", "\\n") + "\""
+
+val signingKeys = setOf("store.file", "ci.store", "ci.keyAlias", "ci.keyPwd", "version.code", "version.name")
+val buildConfigKeys = envProperties.stringPropertyNames().filter { !it.endsWith(".default") && it !in signingKeys }.sorted()
+val releaseKeystore = envProperties.getProperty("store.file")?.let { rootProject.file(it) }?.takeIf { it.exists() }
 val chaosSdkKey = providers.environmentVariable("CHAOS_SDK_KEY").getOrElse("")
 val chaosSdk = rootDir.resolve(providers.environmentVariable("CHAOS_SDK_PATH").getOrElse("../mobile-chaos-sdk/android")).resolve("chaos-sdk")
 val chaosSdkAvailable = chaosSdk.resolve("src/main/kotlin").isDirectory
@@ -22,21 +40,22 @@ android {
         applicationId = "com.savefinancial.saveio"
         minSdk = 26
         targetSdk = 37
-        versionCode = (secret("versionCode") ?: secret("VERSION_CODE") ?: "1").toInt()
-        versionName = secret("versionName") ?: secret("VERSION_NAME") ?: "2.0.0"
+        versionCode = (secret("versionCode") ?: env("version.code") ?: "1").toInt()
+        versionName = secret("versionName") ?: env("version.name") ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["authScheme"] = "saveio"
         buildConfigField("String", "AUTH_SCHEME", "\"saveio\"")
+        buildConfigKeys.forEach { buildConfigField("String", buildConfigName(it), buildConfigString(env(it) ?: "")) }
     }
 
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = secret("KEYSTORE_PASSWORD")
-                keyAlias = secret("KEYSTORE_ALIAS")
-                keyPassword = secret("KEY_PASSWORD") ?: secret("KEYSTORE_PASSWORD")
+                storePassword = env("ci.store")
+                keyAlias = env("ci.keyAlias")
+                keyPassword = env("ci.keyPwd") ?: env("ci.store")
             }
         }
     }

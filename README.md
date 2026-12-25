@@ -12,7 +12,7 @@ SaveIO para **Android nativo**: finanzas personales con carteras compartidas (ga
 | `workflow-prod.yml` | manual con `release-tag: vX.Y.Z` (o desde el tag) | Versión certificada por QA → Google Play (`production`, rollout por fases) | `workflow-mobile-android-prod` |
 | `workflow-rollback.yml` | manual | `halt` del rollout en Google Play | `workflow-mobile-android-rollback` |
 
-El pipeline inyecta la versión (`-PversionName`, `-PversionCode`) y la firma (`android.injected.signing.*`). Sin ellas, `assembleRelease` genera un APK sin firmar; para firmar localmente define `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEYSTORE_ALIAS` y `KEY_PASSWORD`.
+El pipeline exporta la versión en `VERSION_NAME` y `VERSION_CODE` (`version.name` y `version.code` de `env.properties`). La firma y la configuración salen de [`env.properties`](env.properties): cada propiedad nombra la variable de entorno de la que se lee (`firebase.proyect=FIREBASE_PROYECT`) y `<propiedad>.default` es el valor si la variable no existe. `store.file` es la ruta del keystore (`config/signedkey.jks`, lo escribe el pipeline desde Key Vault) y `ci.store`, `ci.keyAlias` y `ci.keyPwd` sus passwords y alias; el resto se publica como campos de `BuildConfig` (`dynatrace.beaconUrl` → `BuildConfig.DYNATRACE_BEACON_URL`). Sin keystore, `assembleRelease` genera un APK sin firmar; para firmar localmente copia el keystore a `config/signedkey.jks` y define `ANDROID_STORE_PWD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PWD`.
 
 ## Módulos y ediciones
 
