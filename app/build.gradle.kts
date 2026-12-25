@@ -51,6 +51,8 @@ android {
 
     signingConfigs {
         if (releaseKeystore != null) {
+            val missing = listOf("ci.store", "ci.keyAlias").filter { env(it) == null }.map { envProperties.getProperty(it) }
+            if (missing.isNotEmpty()) throw GradleException("Firma release: existe ${releaseKeystore.name} pero faltan las variables ${missing.joinToString()}")
             create("release") {
                 storeFile = releaseKeystore
                 storePassword = env("ci.store")
